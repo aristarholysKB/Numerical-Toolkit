@@ -60,19 +60,21 @@ try {
     Get-ChildItem -LiteralPath (Join-Path $RepoDir 'adapters') | Copy-Item -Recurse -Destination (Join-Path $Package 'adapters')
     Get-ChildItem -LiteralPath (Join-Path $RepoDir 'docs') -File | Where-Object { $_.Extension -in @('.md','.txt') } | Copy-Item -Destination (Join-Path $Package 'docs')
     Copy-Item -Recurse -LiteralPath (Join-Path $RepoDir 'examples/approx') -Destination (Join-Path $Package 'examples')
-    foreach ($File in @('README.md','CHANGELOG.md','DEVELOPMENT_STATE.md')) {
+    foreach ($File in @('README.md','CHANGELOG.md','DEVELOPMENT_STATE.md','LICENSE','STATUS.md','STATUS-0.1.md','STATUS-0.2.md','STATUS-0.3.md','STATUS-0.4.md','STATUS-0.5.md')) {
         Copy-Item -LiteralPath (Join-Path $RepoDir $File) -Destination $Package
     }
-    foreach ($Dataset in @('sdk-1.0','execution-1.4','hardware-1.4.1','adaptive-1.4.2','uncertainty-1.5','calibration-1.6','cluster-1.7','mesh-1.8','workflow-1.9','workflow-2.0')) {
+    foreach ($Dataset in @('heater-demo','latest','desktop-0.2','solver-connect-0.3','numerical-0.4','advanced-0.5','sdk-1.0','execution-1.4','hardware-1.4.1','adaptive-1.4.2','uncertainty-1.5','calibration-1.6','cluster-1.7','mesh-1.8','workflow-1.9','workflow-2.0')) {
         Copy-Item -Recurse -LiteralPath (Join-Path $RepoDir "benchmarks/$Dataset") -Destination (Join-Path $Package 'benchmarks')
     }
     Copy-Item -Recurse -LiteralPath (Join-Path $RepoDir 'benchmarks/adaptive-1.3') -Destination (Join-Path $Package 'benchmarks')
-    foreach ($Report in @('reference-scipy.md', 'reference-scipy.json')) {
+    foreach ($Report in @('build.json','environment.json','memory.json','reference-scipy.md','reference-scipy.json')) {
         Copy-Item -LiteralPath (Join-Path $RepoDir "benchmarks/$Report") -Destination (Join-Path $Package 'benchmarks')
     }
     Copy-Item -Recurse -LiteralPath (Join-Path $RepoDir 'benchmarks/engineering-1.2') -Destination (Join-Path $Package 'benchmarks')
     Copy-Item -Recurse -LiteralPath (Join-Path $RepoDir 'benchmarks/surrogate-1.1') -Destination (Join-Path $Package 'benchmarks')
-    Copy-Item -LiteralPath (Join-Path $RepoDir 'scripts/diagnose-comsol-launch.py') -Destination (Join-Path $Package 'scripts')
+    foreach ($Tool in @('diagnose-comsol-launch','validate-scipy','validate-supervision','validate-mesh','validate-workflow','benchmark-execution','benchmark-scientific')) {
+        Copy-Item -LiteralPath (Join-Path $RepoDir "scripts/$Tool.py") -Destination (Join-Path $Package 'scripts')
+    }
     $Size = (Get-ChildItem -LiteralPath $Package -Recurse -File | Measure-Object Length -Sum).Sum
     if ($Size -gt 50000000) { throw "Portable payload exceeds 50 MB: $Size bytes" }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
