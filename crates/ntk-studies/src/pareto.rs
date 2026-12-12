@@ -10,6 +10,13 @@ pub(super) struct Job {
     benchmark: Option<String>,
     checkpoint: Option<String>,
 }
+pub(super) fn schaffer(x: f64) -> BTreeMap<String, f64> {
+    BTreeMap::from([
+        ("f1".into(), x * x),
+        ("f2".into(), (x - 2.).powi(2)),
+        ("position".into(), x),
+    ])
+}
 impl Job {
     pub(super) fn run(
         &self,
@@ -111,12 +118,7 @@ impl Job {
                     }
                     v.outputs.into_iter().map(|(n, q)| (n, q.value)).collect()
                 } else {
-                    let x = p["x"];
-                    let result = BTreeMap::from([
-                        ("f1".into(), x * x),
-                        ("f2".into(), (x - 2.).powi(2)),
-                        ("position".into(), x),
-                    ]);
+                    let result = schaffer(p["x"]);
                     if let Some(path) = &receipt {
                         let expected = json!({"point":p,"outputs":result});
                         if exists {

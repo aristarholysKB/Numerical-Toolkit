@@ -1,0 +1,20 @@
+{
+  "kind": "adaptive_pareto",
+  "benchmark": "schaffer",
+  "seed": 610,
+  "problem": {
+    "variables": {"x": {"bounds": [0, 2]}},
+    "objectives": [
+      {"output": "f1", "goal": "minimize"},
+      {"output": "f2", "goal": "minimize"}
+    ],
+    "constraints": [{"output": "position", "lower": 0.25, "upper": 1.75, "scale": 1}]
+  },
+  "initial": 6,
+  "population": 12,
+  "surrogate_evaluations": 36,
+  "min_distance": 0.001,
+  "options": {"methods": ["global", "cascade"], "folds": 3, "max_depth": 1},
+  "acquisition": {"hybrid": {"weights": [1, 1, 1, 1], "alpha": 1, "epsilon": 1e-8}},
+  "budget": {"max_evaluations": 10, "max_concurrent_jobs": 1, "max_memory_mib": 64}
+}

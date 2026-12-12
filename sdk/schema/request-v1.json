@@ -33,6 +33,7 @@
                 "fidelity_gp",
                 "adapt_line_mesh",
                 "nsga2",
+                "adaptive_pareto",
                 "optimize",
                 "uniform",
                 "adaptive",

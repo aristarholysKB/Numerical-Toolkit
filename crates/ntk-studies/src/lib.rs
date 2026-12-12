@@ -1,5 +1,6 @@
 //! Run numerical studies using tabulated data or a configured batch connection.
 #![forbid(unsafe_code)]
+mod adaptive_pareto;
 mod advanced;
 mod comparison;
 pub mod curve;
@@ -27,6 +28,7 @@ use std::{
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Study {
+    AdaptivePareto(Box<adaptive_pareto::Job>),
     OperatingPoint(Box<operating::Job>),
     Compare1d(Box<comparison::Job>),
     CurveFit(Box<curve::Job>),
@@ -280,6 +282,7 @@ fn run(
     progress: &dyn Fn(&str),
 ) -> Result<(Value, bool)> {
     let quantity = match &job {
+        Study::AdaptivePareto(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::OperatingPoint(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::AdaptLineMesh { request } => {
             let mut request = request.clone();

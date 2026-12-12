@@ -42,7 +42,46 @@ pub struct Solution {
     pub feasible: bool,
 }
 impl Problem {
-    fn assess(
+    pub fn validate(&self, population: usize, budget: usize) -> Result<()> {
+        ensure!(
+            (4..=1024).contains(&population) && budget >= population,
+            "population must be 4..1024 and fit the budget"
+        );
+        ensure!(
+            !self.variables.is_empty() && self.objectives.len() >= 2,
+            "declare variables and at least two objectives"
+        );
+        for v in self.variables.values() {
+            let [lo, hi] = v.bounds;
+            ensure!(
+                lo < hi && (hi - lo).is_finite() && (!v.integer || lo.ceil() <= hi.floor()),
+                "invalid variable domain"
+            );
+        }
+        for c in &self.constraints {
+            ensure!(
+                c.scale.is_finite()
+                    && c.scale > 0.
+                    && (c.lower.is_some() || c.upper.is_some())
+                    && c.lower.unwrap_or(f64::NEG_INFINITY) <= c.upper.unwrap_or(f64::INFINITY),
+                "invalid constraint"
+            );
+        }
+        Ok(())
+    }
+    /// Reassess feasibility against this problem, including rows supplied by another caller.
+    pub fn front(&self, rows: &[Solution]) -> Result<Vec<Solution>> {
+        let checked = rows
+            .iter()
+            .map(|r| self.assess(r.point.clone(), r.outputs.clone()))
+            .collect::<Result<Vec<_>>>()?;
+        Ok(checked
+            .iter()
+            .filter(|row| row.feasible && !checked.iter().any(|other| self.dominates(other, row)))
+            .cloned()
+            .collect())
+    }
+    pub fn assess(
         &self,
         point: BTreeMap<String, f64>,
         outputs: BTreeMap<String, f64>,
@@ -196,30 +235,7 @@ pub fn nsga2_recorded(
     mut evaluate: impl FnMut(&BTreeMap<String, f64>) -> Result<BTreeMap<String, f64>>,
     mut record: impl FnMut(Generation<'_>) -> Result<()>,
 ) -> Result<Report> {
-    ensure!(
-        (4..=1024).contains(&population) && budget >= population,
-        "population must be 4..1024 and fit the budget"
-    );
-    ensure!(
-        !problem.variables.is_empty() && problem.objectives.len() >= 2,
-        "declare variables and at least two objectives"
-    );
-    for v in problem.variables.values() {
-        let [lo, hi] = v.bounds;
-        ensure!(
-            lo < hi && (hi - lo).is_finite() && (!v.integer || lo.ceil() <= hi.floor()),
-            "invalid variable domain"
-        );
-    }
-    for c in &problem.constraints {
-        ensure!(
-            c.scale.is_finite()
-                && c.scale > 0.
-                && (c.lower.is_some() || c.upper.is_some())
-                && c.lower.unwrap_or(f64::NEG_INFINITY) <= c.upper.unwrap_or(f64::INFINITY),
-            "invalid constraint"
-        );
-    }
+    problem.validate(population, budget)?;
     let mut rng = ChaCha12Rng::seed_from_u64(seed);
     let mut p = Vec::new();
     let mut feasible = 0;

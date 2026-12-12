@@ -35,3 +35,7 @@ The symmetric covariance fill, one triangular solve and per-block scratch vector
 Linux x64, Rust 1.94.0. Formatting, strict Clippy, rustdoc, all/default-disabled feature checks, 104 debug and 104 release tests, release build, Linux portable extraction, manifest, SDK and all 1.4.0 process and reference scripts passed. The tuning example ran and reused its hardware-specific plan. Actual Windows topology, GPU counters and licensed profiles remain external. [Benchmark and limitations](docs/HARDWARE.md)
 
 Next: 1.4.2 couple inexpensive NSGA-II predictions to a verified cost-aware adaptive loop and test physical front separation.
+
+## 1.4.2 · verified adaptive search
+
+The adaptive driver shares feasibility and dominance with NSGA-II. Candidates and observations use distinct collections. The operating-point journal omits empty exclusions to keep 1.3 checkpoints compatible. New debug CLI tests covered 7 cold and 7 cached checks, failed-call accounting and rejection of a false sign change across a forbidden domain. Run the package and release tests before advancing. [Benchmark](benchmarks/adaptive-1.4.2/schaffer.json)

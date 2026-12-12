@@ -52,7 +52,10 @@ def test_solver(control):
             time.sleep(.02)
     if (control/"fail").exists():
         sys.exit(7)
-    write(Path("result.json"), {"outputs":{"y":{"value":2*x+3,"unit":"degC"}},
+    outputs={"y":{"value":2*x+3,"unit":"degC"}}
+    if (control/"pareto").exists():
+        outputs["z"]={"value":(x-2)**2,"unit":"K"}
+    write(Path("result.json"), {"outputs":outputs,
                                 "status":"succeeded","convergence":{"converged":True}})
 
 
@@ -130,6 +133,27 @@ def test_recovery(binary, work):
     branch_job["interval_index"] = 1
     chosen = run(binary,branch_job,work,profile,codes=(1,))
     assert chosen["stop"] == "budget" and 5 < chosen["next"]["x"] < 10
+    gap=dict(job,excluded=[[1,3],[8,12],[18,20]],checkpoint="gap.json",budget=0)
+    split=run(binary,gap,work,profile,codes=(1,))
+    assert not split["intervals"] and split["next"]["method"].startswith("gp_")
+    assert 3<split["next"]["x"]<18 and not 8<=split["next"]["x"]<=12
+    (work/"pareto").touch()
+    cfg.update(cache=True, outputs={"y":"degC","z":"K"})
+    write(profile,cfg)
+    adaptive=read(JOBS/"adaptive-pareto.json")
+    del adaptive["benchmark"], adaptive["budget"]["max_memory_mib"]
+    adaptive["problem"].update(constraints=[], objectives=[{"output":k,"goal":"minimize"} for k in ("y","z")])
+    adaptive["budget"]["max_evaluations"]=7
+    first=run(binary,adaptive,work,profile)
+    assert first["successful_solver_calls"]==7 and first["cache_hits"]==0
+    replay=run(binary,adaptive,work,profile)
+    assert replay["observations"]==first["observations"] and replay["cache_hits"]==7 and replay["successful_solver_calls"]==0
+    assert [a["cost_model_value"] for a in first["attempts"]]==[a["cost_model_value"] for a in replay["attempts"]]
+    fail.touch()
+    failed_adaptive=run(binary,dict(adaptive,seed=648),work,profile,codes=(1,))
+    assert failed_adaptive["stop"]=="solver_error" and not failed_adaptive["confirmed_front"]
+    assert failed_adaptive["attempts"][0]["wall_seconds"]>0
+    fail.unlink()
     return {"source":"deterministic_external_test_solver","analytic_root":10,"observed_root":report["operating_point"]["x"],
             "reused_endpoints":[4,14],"calls_after_recovery":1,"checkpoint_collision_detected":True,
             "resume_after_interrupt":True,"failure_preserved_bracket":failed["last_bracket"]}
