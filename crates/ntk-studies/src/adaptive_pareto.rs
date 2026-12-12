@@ -43,12 +43,12 @@ struct Budget {
 
 type Point = BTreeMap<String, f64>;
 
-struct Observation {
-    solution: Solution,
-    cold_seconds: f64,
+pub(super) struct Observation {
+    pub(super) solution: Solution,
+    pub(super) cold_seconds: f64,
 }
 
-fn samples(rows: &[Observation], key: &str) -> Vec<Sample> {
+pub(super) fn samples(rows: &[Observation], key: &str) -> Vec<Sample> {
     rows.iter()
         .map(|r| Sample {
             point: r.solution.point.values().copied().collect(),
@@ -57,7 +57,7 @@ fn samples(rows: &[Observation], key: &str) -> Vec<Sample> {
         .collect()
 }
 
-fn distance(x: &[f64], row: &Observation, bounds: &[[f64; 2]]) -> f64 {
+pub(super) fn distance(x: &[f64], row: &Observation, bounds: &[[f64; 2]]) -> f64 {
     x.iter()
         .zip(row.solution.point.values())
         .zip(bounds)
@@ -66,7 +66,7 @@ fn distance(x: &[f64], row: &Observation, bounds: &[[f64; 2]]) -> f64 {
         .sqrt()
 }
 
-fn cost(point: &[f64], rows: &[Observation], bounds: &[[f64; 2]]) -> f64 {
+pub(super) fn cost(point: &[f64], rows: &[Observation], bounds: &[[f64; 2]]) -> f64 {
     let (sum, weights) = rows.iter().fold((0., 0.), |(sum, weights), r| {
         let w = 1. / distance(point, r, bounds).max(1e-8);
         (sum + w * r.cold_seconds, weights + w)

@@ -91,3 +91,7 @@ Added immutable study snapshots, tag filtering, comparison, archival and integri
 ## 1.9.0 · local gates
 
 Linux x64 with Rust 1.94.0 passed formatting, strict Clippy, rustdoc, both feature checks, 114 debug and 114 release tests, release build, Linux Portable SHA and extraction, SDK, curves, process supervision, adapter, engineering, adaptive, uncertainty, calibration, cluster, mesh, project and numerical regression checks. CLI and SDK returned exactly 0.636491938067939 for the selected Poisson level. PDF text extraction and the NumPy, pandas, SciPy, Matplotlib and IPython helpers passed. Interactive OS windows and LaTeX compilation remain outside the check. [Evidence](benchmarks/workflow-1.9/results.json). Next: 2.0.0 architecture review, optional typed stages, strategy selection and migration checks.
+
+## 2.0.0 · shared experiment runner
+
+The new `workflow` study composes scalar and Pareto domains, an optional configured solver, staged evaluation and adaptive sampling, propagation and candidate confirmation. The planner records effective choices, reasons and call reservations. It reuses the 1.x algorithms, project renderer and ABI. Strict Clippy and 119 debug tests passed, including disabled stages, manual strategy, failed acceptance, cancellation and reproducible parallel prediction. The seed-610 offline job used 16 calls and its two confirmed points had maximum absolute objective error 0.000359. Next, verify signed-off data paths against 1.9.0, complete release tests and document the strategy and remaining scientific coverage.

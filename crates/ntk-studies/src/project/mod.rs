@@ -122,6 +122,7 @@ impl Entry {
 
 fn description(kind: &str) -> (&'static str, &'static str) {
     match kind {
+        "workflow" => ("Bounded optimization with feasibility checks and optional surrogate models", "Predictions and measured data are reported separately. Confirmation applies only at the tested points."),
         "calibrate" => (
             "sum ((prediction - observation)/sigma)^2 + prior penalties",
             "Local identifiability depends on data rank and noise.",
@@ -304,6 +305,12 @@ pub fn series(result: &Value, study: &Value) -> Vec<(String, Vec<[f64; 2]>)> {
     for (name, key, x, y) in [
         ("Grid response", "levels", "dofs", "value"),
         ("Residual", "observations", "x", "residual"),
+        (
+            "Confirmation error",
+            "confirmation",
+            "index",
+            "max_abs_error",
+        ),
         ("Standardized errors", "residuals", "time", "standardized"),
         ("Approximation", "validation", "actual", "prediction"),
     ] {

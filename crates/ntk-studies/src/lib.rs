@@ -13,6 +13,7 @@ mod prediction;
 pub mod project;
 mod surrogate;
 mod uncertainty;
+pub mod workflow;
 use anyhow::{ensure, Context, Result};
 use ntk_adapters::batch::BatchSolver;
 use ntk_core::Solver;
@@ -33,6 +34,7 @@ use std::{
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Study {
+    Workflow(Box<workflow::Experiment>),
     Project(Box<project::Job>),
     MeshConvergence(Box<mesh::Job>),
     RefineMesh {
@@ -295,6 +297,7 @@ fn run(
     progress: &dyn Fn(&str),
 ) -> Result<(Value, bool)> {
     let quantity = match &job {
+        Study::Workflow(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::Project(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::Discover(spec) => return spec.run(&cancel),
         Study::MeshConvergence(spec) => return spec.run(workspace, profile, cancel),

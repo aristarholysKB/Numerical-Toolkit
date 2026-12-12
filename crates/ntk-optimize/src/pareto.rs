@@ -48,8 +48,15 @@ impl Problem {
             "population must be 4..1024 and fit the budget"
         );
         ensure!(
-            !self.variables.is_empty() && self.objectives.len() >= 2,
+            self.objectives.len() >= 2,
             "declare variables and at least two objectives"
+        );
+        self.validate_domain()
+    }
+    pub fn validate_domain(&self) -> Result<()> {
+        ensure!(
+            !self.variables.is_empty() && !self.objectives.is_empty(),
+            "declare variables and objectives"
         );
         for v in self.variables.values() {
             let [lo, hi] = v.bounds;
