@@ -103,3 +103,7 @@ Added the desktop preset and Python helper and kept the v1 envelope. The first r
 ## 2.0.0 · portable startup
 
 The Windows cross-build with Rust 1.94.0 and MinGW GCC 14 passed strict cross-target Clippy. The worker now creates its directory with Unix mode 0700 only on Unix and uses the platform default on Windows. The extracted ZIP ran under Wine 10 and Xvfb with no developer tools on the application path. Both executables returned their versions. The offline workflow, visible desktop window and workspace SQLite integrity passed. This checks compatibility under Wine. Native Windows and real engineering providers remain on the external checklist. Next, finish the scientific panel, repeat the gates and package the final documentation.
+
+## 2.0.0 · matched scientific experiments
+
+Added eight scalar functions, ZDT1, DTLZ2, WFG4, six surrogate cases, a nearly singular GP covariance solve, independent sparse Poisson verification and nine manufactured engineering integrals. The Rust example's known solutions passed debug and release testing. All 88 paired optimization runs and 48 holdout runs completed. Differential evolution had a larger median Branin gap than random sampling. For Ishigami the global GP had median R² of −0.5292 and nominal observation coverage of 35.16%. Independent calibration reached 95.31% with median width 20.31. Stored all results including poor cases in the [scientific panel](docs/SCIENTIFIC_BENCHMARKS.md). Next, check links and package the final archive pair.
