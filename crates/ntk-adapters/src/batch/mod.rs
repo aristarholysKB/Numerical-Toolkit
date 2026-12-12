@@ -1,6 +1,7 @@
 //! Explicitly configured native batch processes. No shell is used to expand arguments.
 mod failure;
 pub mod geometry;
+pub mod hardware;
 pub mod monitor;
 pub mod progress;
 use monitor::{Checkpoint, Monitor, Retry};

@@ -25,6 +25,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Show host topology, process limits and available computational backends.
+    Hardware,
     /// Fit tabulated functions and export predictions, formulas and plots.
     Approx(Box<approx::Options>),
     /// Optimize, sample, interpolate or estimate grid convergence from a JSON study.
@@ -313,6 +315,7 @@ fn main() -> Result<()> {
     match cli.command {
         Command::Approx(args) => approx::run(*args)?,
         Command::Study(args) => study::run(args)?,
+        Command::Hardware => print_json(&ntk_adapters::batch::hardware::inventory())?,
         Command::Solver { command } => solver::dispatch(*command)?,
         Command::Root(args) => {
             let report = solve_test(

@@ -11,7 +11,7 @@ RUN --mount=type=secret,id=cargo_ca \
 
 FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS core
 LABEL org.opencontainers.image.title="Numerical Toolkit Core" \
-      org.opencontainers.image.version="1.4.0" \
+      org.opencontainers.image.version="1.4.1" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.source="https://github.com/AristarhK/Numerical-Toolkit"
 COPY --from=builder /src/target/release/ntk-cli /usr/local/bin/ntk-cli

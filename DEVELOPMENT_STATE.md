@@ -23,3 +23,9 @@ Rust 1.94.0 Linux x64. Formatting, strict Clippy, debug and release (103 tests e
 Matched synthetic heater, AMD EPYC 9V74, release binaries, 3 seeds, 15 launches and 15 cache hits per version. Median command time was 51.77 vs 55.76 ms cold and 35.26 vs 38.93 ms cached. Both maximum errors were 1.14e-13 °C. These measurements include startup, hashing and durable writes and are sensitive to host load. [Raw observations](benchmarks/execution-1.4/heater.json) · [Reproduction script](scripts/benchmark-execution.py)
 
 The local changes are unreleased. Provider-confirmed recovery is tested with a synthetic process. Actual licensed runs and native Windows acceptance are open. Next: 1.4.1 CPU inventory, bounded tuning and matched GP prediction comparisons.
+
+## 1.4.1 · hardware and numerical changes
+
+Added `ntk-cli hardware` and a prediction policy for the Gaussian-process study. This host exposes five logical CPUs and a four-CPU cgroup quota. No accelerator was used. A warm tuning record selects a per-workload Rayon or sequential plan under the process cap. Nested Rayon calls run serially.
+
+The symmetric covariance fill, one triangular solve and per-block scratch vector preserve the GLS mean correction. A near-degenerate Schur complement now triggers a bounded-jitter refit. The new near-duplicate test matched a full refit. The first paired comparison at 32, 128 and 512 training points found maximum prediction deviations under 3e-13, with substantial variability in timing under build load. Next: repeat in isolation and record all version gates.

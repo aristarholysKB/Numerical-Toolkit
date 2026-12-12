@@ -47,3 +47,7 @@ flowchart LR
 ```
 
 The default workspace build produces the headless CLI and SDK. Build `-p ntk-gui` for the desktop, or `--workspace` for the entire kit. Core contracts have no GUI, Python or GPU dependency. Advanced studies use plain Rust library calls behind explicit job kinds. CLI file parsing and offline charts live at the edge of this architecture. [Adaptive fidelity](ADAPTIVE_FIDELITY.md) · [Containers](CONTAINERS.md)
+
+## Prediction scheduling
+
+Hardware discovery lives in the adapter layer. A Gaussian-process study checks its workspace estimate, fits one immutable model, and either selects a bounded CPU plan from a representative query panel or uses explicit worker and block counts. Study-level pools preserve input order. The numerical crate remains usable without the scheduler. [Hardware and tuning](HARDWARE.md)

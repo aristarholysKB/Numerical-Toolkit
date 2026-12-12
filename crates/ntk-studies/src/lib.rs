@@ -5,6 +5,7 @@ mod comparison;
 pub mod curve;
 mod operating;
 mod pareto;
+mod prediction;
 mod surrogate;
 use anyhow::{ensure, Context, Result};
 use ntk_adapters::batch::BatchSolver;
@@ -37,6 +38,8 @@ enum Study {
     Nsga2(Box<pareto::Job>),
     Ahgp(Box<surrogate::Job>),
     GaussianProcess {
+        #[serde(default)]
+        prediction: prediction::Policy,
         samples: Vec<ntk_surrogate::Sample>,
         kernel: ntk_surrogate::Kernel,
         #[serde(default)]
@@ -313,6 +316,7 @@ fn run(
         Study::Nsga2(spec) => return spec.run(workspace, profile, cancel),
         Study::Ahgp(spec) => return spec.run(workspace, profile, cancel),
         Study::GaussianProcess {
+            prediction,
             samples,
             kernel,
             shape,
@@ -321,6 +325,8 @@ fn run(
             queries,
         } => {
             ensure!(!queries.is_empty(), "need at least one query");
+            let rows = samples.len().saturating_add(updates.len());
+            prediction.check_memory(rows, queries.len())?;
             let mut gp = ntk_surrogate::GaussianProcess::fit_with(
                 samples,
                 kernel.clone(),
@@ -331,13 +337,8 @@ fn run(
                 ensure!(!cancel.load(Ordering::Relaxed), "study cancelled");
                 gp = gp.appended(s.clone())?;
             }
-            let predictions = queries
-                .iter()
-                .map(|x| {
-                    ensure!(!cancel.load(Ordering::Relaxed), "study cancelled");
-                    gp.predict(x)
-                })
-                .collect::<Result<Vec<_>>>()?;
+            let predictions = prediction.predict(&gp,queries,workspace,
+                json!({"rows":rows,"dimensions":kernel.length_scales.len(),"shape":shape,"trend":trend,"fixed_mean":kernel.mean.is_some()}), &cancel)?;
             return Ok((
                 json!({"kind":"gaussian_process","report":{"intercept":gp.intercept(),"predictions":predictions,"jitter":gp.jitter,"cholesky_pivot_ratio":gp.pivot_ratio}}),
                 true,

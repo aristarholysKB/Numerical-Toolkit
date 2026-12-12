@@ -52,3 +52,7 @@ Uniform Sweep has a 0.5 kW increments of 199 points, including both borders. The
 1. R. P. Brent, *Algorithms for Minimization Without Derivatives*, 1973, ch. 4-5; SIAM reprint, DOI [10.1137/1.9781611971229](https://doi.org/10.1137/1.9781611971229).
 2. R. L. Burden, J. D. Faires, A. M. Burden, *Numerical Analysis*, 10th ed., 2016, §2.1 (bisection).
 3. [SciPy `brentq`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html): an independent public reference implementation to extend comparative verification. SciPy is not a dependency of NTK. Comparison 0.1 is described in [protocol](../benchmarks/reference-scipy.md); it tests three smooth analytical problems.
+
+## Dense posterior evaluation
+
+For positive definite `K = LLᵀ`, the variance reduction satisfies `kᵀK⁻¹k = (L⁻¹k)ᵀ(L⁻¹k)`. A single forward solve suffices for this quadratic form. NTK retains the trend-estimation term, validates the variance against the existing roundoff bound and uses a full regularized refit when the incremental pivot becomes unreliable. [Measurement protocol](HARDWARE.md)
