@@ -7,3 +7,7 @@ Local development starts at `38ad1d4` (release `v1.3.0` plus the OCI publication
 The sixteen crates separate ask/tell state, numerical algorithms, studies, adapters, storage and clients. The existing operating-point journal, seeded NSGA-II replay, queue receipts and table fitter are reusable. External process cancellation currently kills immediately. No solver snapshot is authenticated and table units come from configuration alone. See the [milestone inventory](docs/ROADMAP.md) and [technical debt](docs/TECHNICAL_DEBT.md).
 
 Decision: extend version-one profiles using omitted-by-default policies. Put the process journal below study dispatch so GUI, CLI and SDK share acceptance rules. Keep the optimizer checkpoint separate from provider-owned recovery files. Next: add unit-aware checks on inputs and outputs, including cache and receipt replay. Baseline numerical evidence is in [the 1.3 report](docs/RELEASE_1.3.md).
+
+## 1.4.0 · validation increment
+
+Added exact-unit constraints, compensated balance checks, positive and bounded controls, named responses, measurements and objectives. Apply the same rules to live values, SQLite hits, receipts and queue replay. Added BOM handling, optional run/dataset/export evidence, batch logs and explicit MPH retention. Next: connect the persistence tracker to verified intermediate observations and exercise stop and recovery using an external process fixture.

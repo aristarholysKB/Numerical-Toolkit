@@ -155,7 +155,7 @@ fn queue(solver: BatchSolver, jobs: &Path, path: &Path, cancel: &AtomicBool) -> 
             "queue checkpoint belongs to a different study or is invalid"
         );
         for (r, v) in requests.iter().zip(&s.completed) {
-            v.validate_for(r)?;
+            solver.verified(r, v)?;
             ensure!(
                 v.metadata.get("model_hash") == Some(&s.identity),
                 "queue identity mismatch"

@@ -15,11 +15,20 @@ pub struct WireResult {
     pub diagnostics: Vec<String>,
 }
 
-pub(super) fn read(
-    path: &Path,
-    format: &Output,
-    units: &BTreeMap<String, String>,
-) -> Result<WireResult> {
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Proof {
+    run_id: String,
+    dataset: String,
+    expressions: BTreeMap<String, String>,
+    units: BTreeMap<String, String>,
+    sha256: String,
+}
+
+pub(super) fn read(dir: &Path, profile: &super::Profile) -> Result<WireResult> {
+    let format = &profile.output_format;
+    let units = &profile.outputs;
+    let path = dir.join(&profile.output_file);
     use std::io::Read;
     let attrs = path
         .symlink_metadata()
@@ -29,15 +38,34 @@ pub(super) fn read(
         "expected a regular solver output file"
     );
     let mut bytes = Vec::new();
-    std::fs::File::open(path)?
+    std::fs::File::open(&path)?
         .take(4 * 1024 * 1024 + 1)
         .read_to_end(&mut bytes)?;
     ensure!(
         bytes.len() <= 4 * 1024 * 1024,
         "solver output exceeds 4 MiB"
     );
+    if let Some(export) = &profile.export {
+        use sha2::{Digest, Sha256};
+        let proof: Proof = super::read_json(&dir.join("export.json"))?;
+        ensure!(
+            proof.run_id == super::run_id(dir),
+            "stale export from a different run"
+        );
+        ensure!(proof.dataset == export.dataset, "unexpected dataset");
+        ensure!(
+            proof.expressions == export.expressions,
+            "unexpected export expressions"
+        );
+        ensure!(proof.units == *units, "unexpected export units");
+        ensure!(
+            proof.sha256 == format!("{:x}", Sha256::digest(&bytes)),
+            "export digest mismatch"
+        );
+    }
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
     match format {
-        Output::Json => Ok(serde_json::from_slice(&bytes).context("invalid result JSON")?),
+        Output::Json => Ok(serde_json::from_slice(bytes).context("invalid result JSON")?),
         Output::Table {
             status_column,
             convergence_column,
@@ -56,7 +84,7 @@ pub(super) fn read(
                 let mut reader = csv::ReaderBuilder::new()
                     .delimiter(*delimiter as u8)
                     .trim(csv::Trim::All)
-                    .from_reader(bytes.as_slice());
+                    .from_reader(bytes);
                 let header = reader.headers()?.clone();
                 let keys = select
                     .iter()
@@ -89,7 +117,7 @@ pub(super) fn read(
                 let row = selected.context("missing output row matching selectors")?;
                 (header, row)
             } else {
-                let mut lines = std::str::from_utf8(&bytes)?
+                let mut lines = std::str::from_utf8(bytes)?
                     .lines()
                     .filter(|l| !l.trim().is_empty());
                 let header: csv::StringRecord = lines

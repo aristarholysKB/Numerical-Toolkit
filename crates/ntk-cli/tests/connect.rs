@@ -99,6 +99,29 @@ fn params() -> BTreeMap<String, f64> {
     BTreeMap::from([("P".into(), 47.5)])
 }
 #[test]
+fn controls_and_measured_ranges_guard_launch_and_cache() {
+    let c = Case::new();
+    let mut profile = c.config();
+    profile["physics"] = json!([
+        {"name":"rated input","source":"control","unit":"kW","terms":{"P":1},"positive":true,"max":60},
+        {"name":"material range","source":"response","unit":"degC","terms":{"T":1},"max":450}
+    ]);
+    fs::write(&c.profile, format!("\u{feff}{profile}")).unwrap();
+    let mut solver = c.solver(flag());
+    assert!(solver.request(BTreeMap::from([("P".into(), 68.)])).is_err());
+    assert_eq!(c.runs(), 0);
+    let request = solver.request(params()).unwrap();
+    for _ in 0..2 {
+        let err = solver.evaluate(&request).unwrap_err();
+        assert!(err.to_string().contains("material range"), "{err}");
+    }
+    assert_eq!(c.runs(), 2);
+    assert!(solver.history().unwrap().is_empty());
+    profile["physics"][1]["unit"] = json!("K");
+    c.set(&profile);
+    assert!(BatchSolver::open(&c.profile, &c.dir, flag()).is_err());
+}
+#[test]
 fn cache_invalidates_for_model_profile_and_accuracy() {
     let c = Case::new();
     let mut s = c.solver(flag());

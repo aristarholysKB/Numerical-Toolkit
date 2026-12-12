@@ -75,6 +75,27 @@ pub struct Profile {
     /// Optional maximum residual in the solver's declared convergence norm (JSON exchange).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub residual_limit: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub physics: Vec<super::physics::Rule>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub export: Option<Export>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mph: Option<Mph>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Export {
+    pub dataset: String,
+    pub expressions: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Mph {
+    Retain,
+    DiscardAfterSuccess,
+    Suppress,
 }
 fn success() -> Vec<i32> {
     vec![0]
@@ -89,6 +110,28 @@ pub(super) fn simple_name(s: &str) -> bool {
 }
 impl Profile {
     pub(super) fn validate(&self) -> Result<()> {
+        super::physics::validate(&self.physics, self)?;
+        if let Some(export) = &self.export {
+            ensure!(
+                simple_name(&export.dataset)
+                    && export.expressions.keys().eq(self.outputs.keys())
+                    && export.expressions.values().all(|v| !v.trim().is_empty()),
+                "export requires a dataset tag and one expression per declared output"
+            );
+        }
+        if self.mph.is_some() {
+            ensure!(
+                matches!(
+                    self.driver,
+                    Driver::ComsolBatch { .. } | Driver::ComsolMethod { .. }
+                ) && !self
+                    .args
+                    .iter()
+                    .chain(&self.prefix_args)
+                    .any(|a| a.eq_ignore_ascii_case("-nosave")),
+                "mph policy requires COMSOL and replaces an explicit -nosave"
+            );
+        }
         if let Some(limits) = &self.limits {
             limits.validate()?;
         }
@@ -149,6 +192,17 @@ impl Profile {
             "mapdl.log",
             "launch.json",
             "execution.json",
+            "export.json",
+            "comsol.log",
+            "checkpoint.json",
+            "stop.json",
+            "progress.ndjson",
+            "save.json",
+            "resume.bin",
+            "geometry.json",
+            "geometry.ok",
+            "mesh.json",
+            "mesh.ok",
         ]
         .into_iter()
         .map(str::to_owned)
@@ -181,7 +235,16 @@ impl Profile {
                 "MAPDL uses the configured model as its APDL template"
             );
         }
-        if let Output::Table { delimiter, .. } = &self.output_format {
+        if let Output::Table {
+            delimiter, select, ..
+        } = &self.output_format
+        {
+            ensure!(
+                select
+                    .iter()
+                    .all(|(k, v)| !k.trim().is_empty() && v.is_finite()),
+                "invalid sweep or time selector"
+            );
             ensure!(
                 [',', ';', '\t'].contains(delimiter),
                 "table delimiter must be comma, semicolon or tab"
