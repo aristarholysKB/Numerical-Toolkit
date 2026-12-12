@@ -102,20 +102,25 @@ jobs:
         if: inputs.archive_ref == '' && runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/package-portable.ps1 -OutputDir dist
-      - name: Verify SHA-256 and extract the published archive
+      - name: Verify SHA-256 and extract the Linux archive
+        if: runner.os == 'Linux'
         shell: bash
-        env:
-          PLATFORM: ${{ matrix.platform }}
-          EXTENSION: ${{ matrix.extension }}
+        working-directory: dist
         run: |
-          cd dist
-          sha256sum -c "ntk-$VERSION-$ARCHIVE_PLATFORM.$EXTENSION.sha256"
+          archive="ntk-$VERSION-$ARCHIVE_PLATFORM.tar.gz"
+          sha256sum --strict -c "$archive.sha256"
           mkdir extracted
-          if [[ "$EXTENSION" == zip ]]; then
-            unzip -q "ntk-$VERSION-$ARCHIVE_PLATFORM.zip" -d extracted
-          else
-            tar xzf "ntk-$VERSION-$ARCHIVE_PLATFORM.tar.gz" -C extracted
-          fi
+          tar xzf "$archive" -C extracted
+      - name: Verify SHA-256 and extract the Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: dist
+        run: |
+          $archive = "ntk-$env:VERSION-$env:ARCHIVE_PLATFORM.zip"
+          $digest = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = (Get-Content -LiteralPath "$archive.sha256" -Raw).TrimEnd()
+          if ($expected -cne "$digest  $archive") { throw "SHA-256 or filename mismatch for $archive" }
+          [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path -LiteralPath $archive).Path, (Join-Path $PWD 'extracted'))
       - name: Compare SDK and CLI on packaged study examples
         if: inputs.archive_ref == '' && hashFiles('scripts/verify-comsol-launch.py') != ''
         shell: bash
@@ -123,6 +128,12 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           kit="dist/extracted/NTK-Portable-$VERSION-$PLATFORM"
+          # Keep the failing check and its traceback visible on the PR checks page.
+          report_failure() {
+            python -X utf8 -c 'from pathlib import Path; print("::error::" + Path("validation.log").read_text(encoding="utf-8", errors="replace")[-3000:].replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))'
+          }
+          trap report_failure ERR
+          exec 2> >(tee validation.log >&2)
           python -X utf8 scripts/validate-sdk.py --kit "$kit"
           python -X utf8 scripts/verify-comsol-launch.py "$kit"
           if [[ -f scripts/validate-engineering.py ]]; then
