@@ -40,7 +40,13 @@ fn reusable(path: &Path, key: &str) -> Result<bool> {
     Ok(true)
 }
 
-fn snapshot(states: &[State], plan: &Plan, base: &Path, started: Instant) -> Result<Value> {
+fn snapshot(
+    states: &[State],
+    plan: &Plan,
+    base: &Path,
+    started: Instant,
+    run_id: &str,
+) -> Result<Value> {
     let mut jobs = BTreeMap::new();
     for state in states {
         for id in &state.ids {
@@ -50,7 +56,7 @@ fn snapshot(states: &[State], plan: &Plan, base: &Path, started: Instant) -> Res
                 "artifact":matches!(state.status,"completed"|"reused").then(||format!("objects/{}.json",state.key))}));
         }
     }
-    let report = json!({"version":VERSION,"jobs":jobs,"unique_tasks":states.len(),
+    let report = json!({"version":VERSION,"run_id":run_id,"jobs":jobs,"unique_tasks":states.len(),
         "complete":states.iter().all(|s|matches!(s.status,"completed"|"reused")),
         "wall_seconds":started.elapsed().as_secs_f64()});
     atomic_write(
@@ -187,18 +193,27 @@ pub(super) fn run(
     let base = workspace.join("cluster");
     let _lock = lock_state(&base.join("registry.json"))?;
     let started = Instant::now();
+    let run_id = format!("{:032x}", rand::random::<u128>());
     let mut states = prepare(&plan, &base)?;
     let (tx, rx) = mpsc::channel();
     loop {
+        if fs::read_to_string(base.join("stop")).is_ok_and(|token| token == run_id) {
+            cancel.store(true, Ordering::Relaxed);
+        }
         let cancelled = cancel.load(Ordering::Relaxed);
         if !cancelled {
             dispatch(&plan, &mut states, &tx, config.as_deref(), &cancel);
         }
-        let report = snapshot(&states, &plan, &base, started)?;
+        let report = snapshot(&states, &plan, &base, started, &run_id)?;
         if states.iter().all(|s| s.active.is_none()) {
             return Ok(report);
         }
-        match rx.recv()? {
+        let event = match rx.recv_timeout(Duration::from_millis(250)) {
+            Ok(event) => event,
+            Err(mpsc::RecvTimeoutError::Timeout) => continue,
+            Err(e) => return Err(e.into()),
+        };
+        match event {
             Event::Pulse(i, pid) => {
                 let s = &mut states[i];
                 s.pulse_count += 1;

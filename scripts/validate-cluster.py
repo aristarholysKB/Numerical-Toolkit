@@ -91,6 +91,26 @@ def validate(binary, root, timed):
     assert run(dict(retry,jobs=[dict(jobs[0],task=dict(jobs[0]["task"],identity="sha256:"+"0"*64))]),
                "foreign",False)["jobs"]["j0"]["status"]=="failed"
 
+    # A stop is bound to the displayed controller run. A restart ignores the old token.
+    proc = subprocess.Popen(command(retry,"halt"), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        until=time.monotonic()+15
+        registry=root/"halt/cluster/registry.json"
+        while time.monotonic()<until:
+            if registry.exists():
+                active=json.loads(registry.read_text())
+                if active["jobs"]["j0"]["pid"]:
+                    (registry.parent/"stop").write_text(active["run_id"])
+                    break
+            time.sleep(.005)
+        stdout,stderr=proc.communicate(timeout=30)
+        assert proc.returncode!=0 and json.loads(stdout)["jobs"]["j0"]["status"]=="cancelled",stderr
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+    assert run(retry,"halt")["complete"]
+
     disconnected = False
     if os.name=="posix":
         # Interrupt only the first worker of this private fixture before its solver completes.
