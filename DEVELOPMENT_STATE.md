@@ -81,3 +81,9 @@ Added a four-grid convergence gate, least-cost selection, a tridiagonal Poisson 
 ## 1.8.0 · local gates
 
 Linux x64 with Rust 1.94.0 passed formatting, strict Clippy, rustdoc, both feature checks, 113 debug and 113 release tests, release build, Linux Portable SHA and extraction, SDK, curves, process supervision, adapter, engineering, adaptive, uncertainty, calibration, cluster and mesh regressions and numerical references. The four measured grid controls were then served by the cache. Poisson error at 65 DOFs was 1.27834e-4 versus GCI 1.59741e-4. The portable package now includes versioned results and all 12 benchmark-section links resolved locally. [Source review](docs/MESH_CONTROL.md). OpenReview returned HTTP 403. The G-Adaptivity description and license were checked against its official repository instead. No external model code was included. Next: 1.9.0 reproducible projects, reports, Python analysis and desktop diagnostics.
+
+## 1.9.0 · project records, reports and desktop controls
+
+Added immutable study snapshots, tag filtering, comparison, archival and integrity-checked import. Reports include HTML, Markdown, PDF, LaTeX, CSV, JSON and a standalone SVG. Optional Python helpers use the existing ABI. The desktop can edit presets and load past configurations, view diagnostic series and stop the current controller by run ID. The workspace restarted after the initial CLI build. Existing changes and commits were intact.
+
+114 debug tests passed, including a headless desktop frame. The first release kit passed cross-interface replay with exact equality, digest checks on all seven artifacts, a tamper rejection and the optional scientific Python integrations. The controller honored a targeted stop and restarted successfully. Next: finish the release suite and verify the final package.

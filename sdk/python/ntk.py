@@ -5,6 +5,13 @@ import os
 from pathlib import Path
 
 
+def _array_values(value):
+    """Use the array protocol without importing an optional numerical package."""
+    if hasattr(value, "tolist"):
+        return value.tolist()
+    raise TypeError("Expected a JSON-compatible value or an array with tolist()")
+
+
 class NtkError(Exception):
     """NTK returned an error with a stable machine-readable code."""
 
@@ -30,7 +37,7 @@ class Toolkit:
 
     def execute(self, request):
         """Execute a versioned request and return its result or raise NtkError."""
-        data = json.dumps(request, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        data = json.dumps(request, ensure_ascii=False, allow_nan=False, default=_array_values).encode("utf-8")
         ptr = self._lib.ntk_execute_v1(data, len(data))
         if not ptr:
             raise RuntimeError("NTK returned an empty pointer")
@@ -68,3 +75,47 @@ class Toolkit:
     def root_tell(self, state, x, value):
         return self.execute({"version": 1, "op": "root_tell", "state": state,
                              "x": x, "value": value})
+
+    def project(self, name, action, *, workspace, profile=None, **options):
+        """Run, list, compare, update, export or import a native project record."""
+        job = dict(kind="project", project=name, action=dict(kind=action, **options))
+        result = self.study(job, workspace=workspace, profile=profile)
+        return result["report"]["report"]
+
+    @staticmethod
+    def frame(rows):
+        """Normalize records into an optional pandas DataFrame."""
+        import pandas as pd
+        return pd.json_normalize(rows)
+
+    @staticmethod
+    def coordinates(rows, x, y):
+        """Extract two numeric report columns as a NumPy matrix."""
+        import numpy as np
+        return np.asarray([[row[x], row[y]] for row in rows], dtype=float).reshape(-1, 2)
+
+    @staticmethod
+    def spatial_index(points):
+        """Build a SciPy nearest-neighbor index for interactive inspection."""
+        from scipy.spatial import cKDTree
+        return cKDTree(points)
+
+    @staticmethod
+    def plot(points, *, ax=None, xlabel="Input", ylabel="Response"):
+        """Plot an NTK series on Matplotlib axes, including notebook backends."""
+        import matplotlib.pyplot as plt
+        if ax is None:
+            _, ax = plt.subplots()
+        ax.scatter(*zip(*points))
+        ax.set(xlabel=xlabel, ylabel=ylabel)
+        return ax
+
+    @staticmethod
+    def notebook_plot(run):
+        """Display a checked local project plot in Jupyter."""
+        import hashlib
+        from IPython.display import SVG, display
+        data = (Path(run["directory"]) / "plot.svg").read_bytes()
+        if hashlib.sha256(data).hexdigest() != run["artifacts"]["plot.svg"]:
+            raise ValueError("Plot digest mismatch")
+        display(SVG(data=data.decode("utf-8")))
