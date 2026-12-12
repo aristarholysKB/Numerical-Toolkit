@@ -10,6 +10,8 @@ On Windows use `.\ntk-cli.exe` in the extracted directory. Open `rates.html` in 
 
 ## Input and constraints
 
+To gate every export on held-out error, add `--max-cv-rmse VALUE`. The threshold applies to each chosen curve in its response unit. Missing independent validation data, including a two-point fit, fails this check. Use `--no-extrapolation` to reject out-of-domain chart limits and prediction coordinates. Both tests run before either output is written. Without these flags the original diagnostics remain available. Cross-validation measures interpolation error at held-out interior points and cannot guarantee a uniform error bound.
+
 Acceptable inputs include comma-, semicolon- and tab-delimited text, scientific notation, UTF-8 headers, and JSON. Start with `ntk-cli approx data.csv` for the first output. Use `--all` for every response or `--column "K1 [m3/s]"` for a named response. Headerless tables use `x,y1,y2,…`. A header ending in square brackets supplies a unit label. Use `--x-unit` and `--y-unit` to override labels. Preserve a consistent unit system before fitting.
 
 ```sh

@@ -84,7 +84,7 @@ pub struct Report {
     pub history: Vec<Sample>,
 }
 /// Expected gain on the signed (maximization) scale.
-pub(crate) fn improvement(mu: f64, std: f64, best: f64) -> f64 {
+pub fn improvement(mu: f64, std: f64, best: f64) -> f64 {
     let gain = mu - best;
     if std == 0.0 {
         return gain.max(0.0);

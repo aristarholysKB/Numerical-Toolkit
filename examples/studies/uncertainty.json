@@ -1,0 +1,20 @@
+{
+  "kind": "uncertainty",
+  "model": {"kind": "interaction"},
+  "max_evaluations": 512,
+  "analysis": {
+    "kind": "propagate",
+    "inputs": {
+      "x": {"kind": "uniform", "lower": 0, "upper": 1},
+      "y": {"kind": "uniform", "lower": 0, "upper": 1}
+    },
+    "alternatives": {"nominal": {"a": 1}, "reduced": {"a": 0.5}},
+    "method": "sobol",
+    "draws": 256,
+    "upper": 2,
+    "max_violation_probability": 0.1,
+    "probability": 0.95,
+    "objective": "cvar",
+    "pce": true
+  }
+}

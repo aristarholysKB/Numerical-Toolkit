@@ -1,0 +1,26 @@
+{
+  "kind": "workflow",
+  "seed": 610,
+  "problem": {
+    "evaluator": "schaffer",
+    "parameters": {"x": {"bounds": [0, 2], "unit": "1"}},
+    "observables": {"f1": "1", "f2": "1", "position": "1"},
+    "objectives": [
+      {"output": "f1", "goal": "minimize"},
+      {"output": "f2", "goal": "minimize"}
+    ],
+    "constraints": [{"output": "position", "lower": 0.25, "upper": 1.75, "scale": 1}]
+  },
+  "budget": {"max_evaluations": 16, "max_workers": 2},
+  "stages": {
+    "validation": {"max_abs_error": 0.1, "require_feasible": true},
+    "sensitivity": 2,
+    "design": 8,
+    "evaluate": true,
+    "surrogate": true,
+    "adaptive": 2,
+    "optimization": 48,
+    "uncertainty": 32,
+    "confirmation": {"count": 2}
+  }
+}

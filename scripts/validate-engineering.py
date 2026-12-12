@@ -52,7 +52,11 @@ def test_solver(control):
             time.sleep(.02)
     if (control/"fail").exists():
         sys.exit(7)
-    write(Path("result.json"), {"outputs":{"y":{"value":2*x+3,"unit":"degC"}},
+    t=req["parameters"].get("time",{}).get("value",0)
+    outputs={"y":{"value":2*x+3+t,"unit":"degC"}}
+    if (control/"pareto").exists():
+        outputs["z"]={"value":(x-2)**2,"unit":"K"}
+    write(Path("result.json"), {"outputs":outputs,
                                 "status":"succeeded","convergence":{"converged":True}})
 
 
@@ -130,6 +134,49 @@ def test_recovery(binary, work):
     branch_job["interval_index"] = 1
     chosen = run(binary,branch_job,work,profile,codes=(1,))
     assert chosen["stop"] == "budget" and 5 < chosen["next"]["x"] < 10
+    gap=dict(job,excluded=[[1,3],[8,12],[18,20]],checkpoint="gap.json",budget=0)
+    split=run(binary,gap,work,profile,codes=(1,))
+    assert not split["intervals"] and split["next"]["method"].startswith("gp_")
+    assert 3<split["next"]["x"]<18 and not 8<=split["next"]["x"]<=12
+    local={"kind":"uncertainty","model":{"kind":"external","quantity":"y"},"max_evaluations":3,
+           "analysis":{"kind":"local","bounds":{"x":[1,20]},"center":{"x":4},"step":.05}}
+    response=run(binary,local,work,profile)
+    assert response["solver_calls"]==3 and math.isclose(response["gradients"][0]["normalized"],8/11)
+    (work/"pareto").touch()
+    cfg.update(cache=True, outputs={"y":"degC","z":"K"})
+    write(profile,cfg)
+    adaptive=read(JOBS/"adaptive-pareto.json")
+    del adaptive["benchmark"], adaptive["budget"]["max_memory_mib"]
+    adaptive["problem"].update(constraints=[], objectives=[{"output":k,"goal":"minimize"} for k in ("y","z")])
+    adaptive["budget"]["max_evaluations"]=7
+    first=run(binary,adaptive,work,profile)
+    assert first["successful_solver_calls"]==7 and first["cache_hits"]==0
+    replay=run(binary,adaptive,work,profile)
+    assert replay["observations"]==first["observations"] and replay["cache_hits"]==7 and replay["successful_solver_calls"]==0
+    assert [a["cost_model_value"] for a in first["attempts"]]==[a["cost_model_value"] for a in replay["attempts"]]
+    fail.touch()
+    failed_adaptive=run(binary,dict(adaptive,seed=648),work,profile,codes=(1,))
+    assert failed_adaptive["stop"]=="solver_error" and not failed_adaptive["confirmed_front"]
+    assert failed_adaptive["attempts"][0]["wall_seconds"]>0
+    fail.unlink()
+    (work/"pareto").unlink()
+    cfg.update(inputs={"x":"W","time":"s"}, outputs={"y":"degC"})
+    write(profile,cfg)
+    inverse={"kind":"calibrate","model":{"kind":"external","time_input":"time"},
+             "parameters":{"x":{"bounds":[0,10],"initial":1}},"times":[0,1],"interpolation":"linear",
+             "measurements":[{"output":"y","time":t,"value":11+t,"sigma":.1} for t in (.2,.7)],
+             "settings":{"method":"gauss_newton","tolerance":1e-7,"max_iterations":4,"max_evaluations":20}}
+    calibrated=run(binary,inverse,work,profile)
+    assert abs(calibrated["estimates"]["x"]-4)<1e-8 and calibrated["solver_calls"]>0
+    assert run(binary,inverse,work,profile)["solver_calls"]==0
+    grids=read(JOBS/"mesh-convergence.json")
+    grids.update(source={"kind":"external","input":"x","output":"y","fixed":{"time":0}},tolerance=.003)
+    for level in grids["levels"]:
+        level["control"]=level["spacing"]**2
+    measured=run(binary,grids,work,profile)
+    assert measured["selected"]["dofs"]==33 and measured["solver_calls"]==4
+    cached=run(binary,grids,work,profile)
+    assert cached["solver_calls"]==0 and cached["selected"]["cost"]==measured["selected"]["cost"]
     return {"source":"deterministic_external_test_solver","analytic_root":10,"observed_root":report["operating_point"]["x"],
             "reused_endpoints":[4,14],"calls_after_recovery":1,"checkpoint_collision_detected":True,
             "resume_after_interrupt":True,"failure_preserved_bracket":failed["last_bracket"]}

@@ -24,3 +24,11 @@ impl fmt::Display for ExecutionFailure {
     }
 }
 impl std::error::Error for ExecutionFailure {}
+
+pub(super) fn classify(error: anyhow::Error, code: FailureCode) -> anyhow::Error {
+    if error.is::<ExecutionFailure>() {
+        error
+    } else {
+        ExecutionFailure::new(code, format!("{error:#}")).into()
+    }
+}

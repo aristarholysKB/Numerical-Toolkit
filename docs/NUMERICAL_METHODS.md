@@ -1,4 +1,18 @@
-# Numerical methods NTK 0.1
+# Numerical methods
+
+The [2.0 experiment runner](WORKFLOW.md) composes existing estimators. Adaptive rounds target successive objectives in order. Predictions are scored separately from measured nondominated candidates. Monte Carlo summaries estimate the marginal response distribution over independent uniform coordinates. A held-out confirmation error is the largest absolute objective discrepancy at one selected point. The [scientific benchmark suite](SCIENTIFIC_BENCHMARKS.md) gives equations, independent reference solves and interval coverage limits.
+
+The [mesh control guide](MESH_CONTROL.md) describes the Poisson reference, GCI applicability, local norms, degree budgets and matched indicator comparison.
+
+The [inverse problem guide](CALIBRATION.md) covers weighted residuals, bounded updates, Tikhonov priors, posterior sampling, Jacobian diagnostics, expression dimensions and leave-one-out scoring.
+
+The [uncertainty guide](UNCERTAINTY.md) gives input transforms, normalized derivatives, interaction estimates, resampling assumptions, robust objectives, polynomial basis order and the multilevel recommendation rule.
+
+The [adaptive Pareto study](ADAPTIVE_PARETO.md) combines cross-validated surrogate predictions, constrained NSGA-II, cost-sensitive sampling and independent confirmation. The same guide describes root searches across disconnected domains.
+
+For physical acceptance, a user supplies like-unit terms with signed dimensionless coefficients. NTK computes their sum with Neumaier compensation and rejects nonfinite values, mismatched units and out-of-range results. An energy balance in watts can combine measured absorbed power, heat loss and storage rate. The user must supply the actual model quantities, their reference convention and an absolute tolerance. The supplied power setting is a separate control. [Physical rules and stopping](RELIABLE_EXECUTION.md)
+
+The curve selector withholds each interior node once, keeps both endpoints in training, and compares RMSE in physical response units. The optional error gate is evaluated on every selected column before export. [Approximation](APPROXIMATION.md)
 
 Version 0.5 methods, including expected improvement, low-cost model adjustment, sensitivity statistics, and quadrature, are described in the [guide](ADVANCED_TOOLKIT.md).
 
@@ -48,3 +62,7 @@ Uniform Sweep has a 0.5 kW increments of 199 points, including both borders. The
 1. R. P. Brent, *Algorithms for Minimization Without Derivatives*, 1973, ch. 4-5; SIAM reprint, DOI [10.1137/1.9781611971229](https://doi.org/10.1137/1.9781611971229).
 2. R. L. Burden, J. D. Faires, A. M. Burden, *Numerical Analysis*, 10th ed., 2016, §2.1 (bisection).
 3. [SciPy `brentq`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html): an independent public reference implementation to extend comparative verification. SciPy is not a dependency of NTK. Comparison 0.1 is described in [protocol](../benchmarks/reference-scipy.md); it tests three smooth analytical problems.
+
+## Dense posterior evaluation
+
+For positive definite `K = LLᵀ`, the variance reduction satisfies `kᵀK⁻¹k = (L⁻¹k)ᵀ(L⁻¹k)`. A single forward solve suffices for this quadratic form. NTK retains the trend-estimation term, validates the variance against the existing roundoff bound and uses a full regularized refit when the incremental pivot becomes unreliable. [Measurement protocol](HARDWARE.md)

@@ -19,6 +19,23 @@ fn row(x: f64, y: f64) -> Sample {
     }
 }
 #[test]
+fn batched_posterior_matches_scalar_and_near_duplicate_refit() -> Result<()> {
+    let rows = [row(0., 1.), row(1., 2.), row(1. + 1e-14, 2.)];
+    let base = GaussianProcess::fit(&rows[..2], kernel(None))?;
+    let updated = base.appended(rows[2].clone())?;
+    let reference = GaussianProcess::fit(&rows, kernel(None))?;
+    assert!(updated.jitter > 0.);
+    let queries = vec![vec![0.1], vec![0.7], vec![0.1], vec![1.]];
+    for (x, result) in queries.iter().zip(updated.predict_batch(&queries)?) {
+        let expected = reference.predict(x)?;
+        assert_eq!(expected.mean, result.mean);
+        assert_eq!(expected.std_dev, result.std_dev);
+    }
+    assert!(updated.predict_batch(&[vec![1.], vec![f64::NAN]]).is_err());
+    assert!(updated.predict_batch(&[vec![1., 2.]]).is_err());
+    Ok(())
+}
+#[test]
 fn noisy_gp_matches_scalar_conditional_normal() -> Result<()> {
     let mut k = kernel(Some(2.));
     k.noise_variance = 1.;

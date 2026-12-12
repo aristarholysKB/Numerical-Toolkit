@@ -1,6 +1,13 @@
 //! Explicitly configured native batch processes. No shell is used to expand arguments.
 mod failure;
+pub mod geometry;
+pub mod hardware;
+pub mod monitor;
+pub mod progress;
+use monitor::{Checkpoint, Monitor, Retry};
+type Listener = Box<dyn Fn(&Checkpoint) + Send + Sync>;
 mod output;
+pub mod physics;
 pub use failure::{ExecutionFailure, FailureCode};
 mod profile;
 pub mod resource;
@@ -11,7 +18,7 @@ use ntk_core::{
 };
 use ntk_storage::Store;
 pub use output::WireResult;
-pub use profile::{Driver, Output, Profile};
+pub use profile::{Driver, Export, Mph, Output, Profile};
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
@@ -23,8 +30,7 @@ use std::{
         atomic::{AtomicBool, AtomicU64, Ordering},
         Arc,
     },
-    thread,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
 // Keep persisted requests usable for exchange formats whose behavior is unchanged.
@@ -35,6 +41,15 @@ fn adapter_version(profile: &Profile) -> &'static str {
     }
 }
 static RUN_ID: AtomicU64 = AtomicU64::new(0);
+fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
+    let bytes = fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    serde_json::from_slice(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes))
+        .with_context(|| format!("invalid JSON in {}", path.display()))
+}
+
+fn run_id(dir: &Path) -> &str {
+    dir.file_name().and_then(|n| n.to_str()).unwrap_or_default()
+}
 fn hash_file(path: &Path) -> Result<String> {
     let mut hash = Sha256::new();
     io::copy(
@@ -68,6 +83,9 @@ pub struct BatchSolver {
     runs: PathBuf,
     cache: Option<Store>,
     cancel: Arc<AtomicBool>,
+    listener: Option<Listener>,
+    recovery: Option<PathBuf>,
+    deadline: Option<Instant>,
 }
 impl BatchSolver {
     pub fn open(path: &Path, workspace: &Path, cancel: Arc<AtomicBool>) -> Result<Self> {
@@ -75,7 +93,7 @@ impl BatchSolver {
             .canonicalize()
             .with_context(|| path.display().to_string())?;
         let base = path.parent().context("missing profile directory")?;
-        let profile: Profile = serde_json::from_reader(File::open(&path)?)?;
+        let profile: Profile = read_json(&path)?;
         profile.validate()?;
         let executable = profile.program(base)?;
         let model = base
@@ -123,7 +141,28 @@ impl BatchSolver {
             runs: workspace.join("runs"),
             cache,
             cancel,
+            listener: None,
+            recovery: None,
+            deadline: None,
         })
+    }
+    /// Cap remaining wall time without altering request identity or cache compatibility.
+    pub fn set_deadline(&mut self, deadline: Option<Instant>) {
+        self.deadline = deadline;
+    }
+    pub fn on_progress(&mut self, f: impl Fn(&Checkpoint) + Send + Sync + 'static) {
+        self.listener = Some(Box::new(f));
+    }
+    /// Bind one field save to the exact pending request in a scalar search.
+    pub fn recover_next(&mut self, run: PathBuf, pending: &EvaluationRequest) -> Result<()> {
+        let saved = Checkpoint::load(&run)?;
+        ensure!(
+            saved.state == monitor::State::Recoverable && saved.request == *pending,
+            "recovery does not match the pending evaluation"
+        );
+        self.check(pending)?;
+        self.recovery = Some(run);
+        Ok(())
     }
     pub fn profile(&self) -> &Profile {
         &self.profile
@@ -207,6 +246,7 @@ impl BatchSolver {
         for (k, v) in &r.parameters {
             ensure!(v.unit == self.profile.inputs[k], "wrong unit for {k}");
         }
+        physics::check(&self.profile.physics, &r.parameters, true)?;
         ensure!(
             r.requested_outputs
                 .iter()
@@ -245,7 +285,8 @@ impl BatchSolver {
             })
             .collect()
     }
-    fn verified(&self, r: &EvaluationRequest, value: &EvaluationResult) -> Result<()> {
+    pub fn verified(&self, r: &EvaluationRequest, value: &EvaluationResult) -> Result<()> {
+        self.check(r)?;
         value.validate_for(r)?;
         if let Some(limit) = self.profile.residual_limit {
             ensure!(
@@ -259,7 +300,7 @@ impl BatchSolver {
                 "wrong result unit for {key}"
             );
         }
-        Ok(())
+        physics::check(&self.profile.physics, &value.outputs, false)
     }
     pub fn history(&self) -> Result<Vec<(EvaluationRequest, EvaluationResult)>> {
         let Some(cache) = &self.cache else {
@@ -281,7 +322,7 @@ impl BatchSolver {
         receipt: &Path,
     ) -> Result<EvaluationResult> {
         if !receipt.is_file() {
-            match self.evaluate_inner(r, Some(receipt)) {
+            match self.evaluate_inner(r, Some(receipt), None) {
                 Ok(value) => {
                     if !receipt.is_file() {
                         ntk_runtime::atomic_write(receipt, &serde_json::to_vec(&(r, &value))?)?;
@@ -304,10 +345,11 @@ impl BatchSolver {
         &self,
         r: &EvaluationRequest,
         receipt: Option<&Path>,
+        retry: Option<&Retry>,
     ) -> Result<EvaluationResult> {
         let lookup = Instant::now();
         self.check(r)
-            .map_err(|e| ExecutionFailure::new(FailureCode::InvalidInput, e))?;
+            .map_err(|e| failure::classify(e, FailureCode::InvalidInput))?;
         if self.cancel.load(Ordering::Relaxed) {
             return Err(
                 ExecutionFailure::new(FailureCode::Cancelled, "calculation cancelled").into(),
@@ -317,7 +359,7 @@ impl BatchSolver {
             hash_file(&self.executable)? == self.exe_digest,
             "executable changed; reopen the connection"
         );
-        if let Some(cache) = &self.cache {
+        if let Some(cache) = self.cache.as_ref().filter(|_| retry.is_none()) {
             if let Some(mut value) = cache.cached_evaluation(r)? {
                 // A miss validates the private staged files. A hit has no such copy.
                 ensure!(
@@ -342,7 +384,10 @@ impl BatchSolver {
             }
         }
         let dir = new_dir(&self.runs)?;
-        let result = self.execute(r, &dir, receipt);
+        let _active = ntk_runtime::lock_state(&dir.join("active"))?;
+        let mut monitor = Monitor::start(self, &dir, r, retry)?;
+        let result = self.execute(r, &dir, receipt, retry, &mut monitor);
+        monitor.finish(&result)?;
         let (status, diagnostic) = match &result {
             Ok(_) => (FailureCode::Succeeded, None),
             Err(e) => (ExecutionFailure::code(e), Some(format!("{e:#}"))),
@@ -366,6 +411,8 @@ impl BatchSolver {
         r: &EvaluationRequest,
         dir: &Path,
         receipt: Option<&Path>,
+        retry: Option<&Retry>,
+        monitor: &mut Monitor<'_>,
     ) -> Result<EvaluationResult> {
         let profile = &self.profile;
         let start = Instant::now();
@@ -394,12 +441,26 @@ impl BatchSolver {
                 "resource {name} changed while copying"
             );
         }
-        fs::write(dir.join("request.json"), serde_json::to_vec_pretty(r)?)?;
+        let mut staged = r.clone();
+        for rule in &profile.physics {
+            if rule.source != physics::Source::Control {
+                for key in rule.terms.keys() {
+                    if !staged.requested_outputs.contains(key) {
+                        staged.requested_outputs.push(key.clone());
+                    }
+                }
+            }
+        }
+        fs::write(
+            dir.join("request.json"),
+            serde_json::to_vec_pretty(&staged)?,
+        )?;
         let fidelity = self.fidelity_parameters(r)?;
         let mut model_parameters = r.parameters.clone();
         model_parameters.extend(fidelity.clone());
         let mut vars = BTreeMap::from([
             ("model".into(), model_name.into()),
+            ("run_id".into(), run_id(dir).to_owned()),
             ("request".into(), "request.json".into()),
             ("output".into(), profile.output_file.clone()),
         ]);
@@ -460,14 +521,49 @@ impl BatchSolver {
         };
         let mut args = profile.prefix_args.clone();
         args.extend(driver_args);
+        if profile.mph == Some(Mph::Suppress) {
+            args.push("-nosave".into());
+        }
+        if (profile.export.is_some() || profile.mph.is_some())
+            && matches!(
+                profile.driver,
+                Driver::ComsolBatch { .. } | Driver::ComsolMethod { .. }
+            )
+            && !profile
+                .args
+                .iter()
+                .chain(&profile.prefix_args)
+                .any(|a| a == "-batchlog")
+        {
+            args.extend(["-batchlog".to_owned(), "comsol.log".to_owned()]);
+        }
         for a in &profile.args {
             args.push(profile::render(a, &vars)?);
         }
-        let limit = Duration::from_millis(
-            r.time_limit_ms
-                .unwrap_or(profile.timeout_ms)
-                .min(profile.timeout_ms),
-        );
+        if let Some(retry) = retry {
+            if let Some(path) = &retry.recovery {
+                let staged = dir.join("resume.bin");
+                fs::copy(path, &staged)?;
+                let save = retry
+                    .previous
+                    .saved
+                    .as_ref()
+                    .context("missing recovery manifest")?;
+                ensure!(
+                    hash_file(&staged)? == save.sha256,
+                    "recovery changed while copying"
+                );
+                let control = profile
+                    .supervision
+                    .as_ref()
+                    .context("recovery unavailable")?;
+                vars.insert("recovery".into(), "resume.bin".into());
+                for arg in &control.recovery_args {
+                    args.push(profile::render(arg, &vars)?);
+                }
+            }
+        }
+        let limit = monitor.remaining();
         fs::write(
             dir.join("launch.json"),
             serde_json::to_vec_pretty(
@@ -485,6 +581,7 @@ impl BatchSolver {
                         .context("missing workspace")?
                         .join("resource-pools"),
                     &self.cancel,
+                    &dir.join("stop.json"),
                     limit,
                 )
             })
@@ -518,10 +615,18 @@ impl BatchSolver {
             .stdin(Stdio::null())
             .stdout(File::create(dir.join("stdout.log"))?)
             .stderr(File::create(dir.join("stderr.log"))?);
-        ensure!(
-            !self.cancel.load(Ordering::Relaxed),
-            "calculation cancelled"
-        );
+        if self.cancel.load(Ordering::Relaxed) || dir.join("stop.json").try_exists()? {
+            return Err(
+                ExecutionFailure::new(FailureCode::Cancelled, "calculation cancelled").into(),
+            );
+        }
+        if monitor.remaining().is_zero() {
+            return Err(ExecutionFailure::new(
+                FailureCode::Timeout,
+                "solver timeout before launch",
+            )
+            .into());
+        }
         let mut child = command.group_spawn().map_err(|e| {
             ExecutionFailure::new(
                 FailureCode::LaunchFailed,
@@ -538,52 +643,16 @@ impl BatchSolver {
                 return Err(e.into());
             }
         }
-        let launched = Instant::now();
-        loop {
-            let cancelled = self.cancel.load(Ordering::Relaxed);
-            if cancelled || launched.elapsed() >= limit {
-                child.kill().context("terminating process group")?;
-                child.wait()?;
-                return Err(if cancelled {
-                    ExecutionFailure::new(FailureCode::Cancelled, "calculation cancelled")
-                } else {
-                    ExecutionFailure::new(FailureCode::Timeout, "solver timeout")
-                }
-                .into());
+        if let Err(e) = monitor.wait(&mut child, &self.cancel) {
+            // A journal error must never leave a live solver behind.
+            if !matches!(child.try_wait(), Ok(Some(_))) {
+                let _ = child.kill();
+                let _ = child.wait();
             }
-            if let Some(status) = child.try_wait()? {
-                if !status
-                    .code()
-                    .is_some_and(|code| profile.success_codes.contains(&code))
-                {
-                    let code = status
-                        .code()
-                        .and_then(|code| profile.exit_status.get(&code))
-                        .copied()
-                        .map(FailureCode::from)
-                        .unwrap_or(FailureCode::UnknownError);
-                    return Err(ExecutionFailure::new(
-                        code,
-                        format!("unexpected exit status {status}"),
-                    )
-                    .into());
-                }
-                break;
-            }
-            thread::sleep(Duration::from_millis(10).min(limit.saturating_sub(launched.elapsed())));
+            return Err(e);
         }
-        let wire = output::read(
-            &dir.join(&profile.output_file),
-            &profile.output_format,
-            &profile.outputs,
-        )
-        .map_err(|e| {
-            if e.is::<ExecutionFailure>() {
-                e
-            } else {
-                ExecutionFailure::new(FailureCode::ExportFailed, e).into()
-            }
-        })?;
+        let wire = output::read(dir, profile)
+            .map_err(|e| failure::classify(e, FailureCode::ExportFailed))?;
         if wire.status != ntk_core::EvaluationStatus::Succeeded {
             return Err(ExecutionFailure::new(
                 wire.status.into(),
@@ -606,6 +675,7 @@ impl BatchSolver {
             )
             .into());
         }
+        monitor.converged()?;
         let mut value = EvaluationResult {
             inputs: r.parameters.clone(),
             outputs: wire.outputs,
@@ -628,7 +698,26 @@ impl BatchSolver {
             ]),
         };
         self.verified(r, &value)
-            .map_err(|e| ExecutionFailure::new(FailureCode::ExportFailed, e))?;
+            .map_err(|e| failure::classify(e, FailureCode::ExportFailed))?;
+        if profile.mph == Some(Mph::Retain) {
+            let mph = dir.join("solved.mph").symlink_metadata();
+            if !mph.is_ok_and(|f| f.is_file() && f.len() > 0) {
+                return Err(ExecutionFailure::new(
+                    FailureCode::ExportFailed,
+                    "expected saved solved.mph",
+                )
+                .into());
+            }
+        }
+        if profile.mph == Some(Mph::DiscardAfterSuccess) {
+            if let Err(e) = fs::remove_file(dir.join("solved.mph")) {
+                if e.kind() != io::ErrorKind::NotFound {
+                    value
+                        .diagnostics
+                        .push(format!("could not discard solved.mph: {e}"));
+                }
+            }
+        }
         if let Some(receipt) = receipt {
             ntk_runtime::atomic_write(receipt, &serde_json::to_vec(&(r, &value))?)?;
         }
@@ -665,10 +754,13 @@ impl Solver for BatchSolver {
             .map_err(|e| SolverError::Validation(format!("{e:#}")))
     }
     fn evaluate(&mut self, r: &EvaluationRequest) -> Result<EvaluationResult, SolverError> {
-        self.evaluate_inner(r, None)
-            .map_err(|e| SolverError::Execution {
-                code: ExecutionFailure::code(&e),
-                message: format!("{e:#}"),
-            })
+        let value = match self.recovery.take() {
+            Some(run) => self.retry_checked(&run, true, Some(r)),
+            None => self.evaluate_inner(r, None, None),
+        };
+        value.map_err(|e| SolverError::Execution {
+            code: ExecutionFailure::code(&e),
+            message: format!("{e:#}"),
+        })
     }
 }

@@ -11,3 +11,5 @@ anyhow.workspace = true
 serde.workspace = true
 rand.workspace = true
 ntk-sampling.workspace = true
+libm.workspace = true
+nalgebra.workspace = true

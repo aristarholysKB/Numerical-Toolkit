@@ -1,0 +1,13 @@
+{
+  "kind": "uncertainty",
+  "model": {"kind": "interaction"},
+  "max_evaluations": 4096,
+  "analysis": {
+    "kind": "sobol",
+    "independent": true,
+    "bounds": {"x": [0, 1], "y": [0, 1]},
+    "base_points": 1024,
+    "bootstrap": 128,
+    "seed": 91
+  }
+}

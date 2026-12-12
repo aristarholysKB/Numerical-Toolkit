@@ -1,0 +1,385 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "available_threads": 4,
+  "arch": "x86_64",
+  "paired_by_training_count": {
+    "32": {
+      "serial": {
+        "median_change_ms": -0.6467970000000003,
+        "bootstrap_95_ms": [
+          -0.7983959999999999,
+          0.04366599999999998
+        ]
+      },
+      "tuned": {
+        "median_change_ms": 0.05074600000000018,
+        "bootstrap_95_ms": [
+          -0.32440999999999987,
+          1.084758
+        ]
+      }
+    },
+    "128": {
+      "serial": {
+        "median_change_ms": -3.514423,
+        "bootstrap_95_ms": [
+          -4.321707999999999,
+          -1.293584
+        ]
+      },
+      "tuned": {
+        "median_change_ms": -4.171931,
+        "bootstrap_95_ms": [
+          -5.926421999999999,
+          -2.6719250000000008
+        ]
+      }
+    },
+    "512": {
+      "serial": {
+        "median_change_ms": -9.877026999999998,
+        "bootstrap_95_ms": [
+          -10.516929000000005,
+          -9.567620000000005
+        ]
+      },
+      "tuned": {
+        "median_change_ms": -32.543946000000005,
+        "bootstrap_95_ms": [
+          -43.749253,
+          -32.33848700000001
+        ]
+      }
+    }
+  },
+  "versions": [
+    "ntk-cli 1.4.0",
+    "ntk-cli 1.4.1"
+  ],
+  "rows": [
+    {
+      "training": 32,
+      "queries": 512,
+      "seed": 17,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 2.4147350785597155e-15
+      },
+      "selected": {
+        "block": 64,
+        "workers": 2
+      },
+      "first_ms": 29.439469,
+      "raw_ms": {
+        "baseline": [
+          5.140193,
+          3.92661,
+          3.458253
+        ],
+        "serial": [
+          4.250989,
+          3.068494,
+          3.279813
+        ],
+        "tuned": [
+          6.226773,
+          5.011368,
+          3.669501
+        ]
+      },
+      "median_ms": {
+        "baseline": 3.92661,
+        "serial": 3.279813,
+        "tuned": 5.011368
+      }
+    },
+    {
+      "training": 32,
+      "queries": 512,
+      "seed": 91,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 3.191891195797325e-15
+      },
+      "selected": {
+        "block": 16,
+        "workers": 1
+      },
+      "first_ms": 20.460264,
+      "raw_ms": {
+        "baseline": [
+          4.062906,
+          4.536611,
+          3.822453
+        ],
+        "serial": [
+          3.203898,
+          4.735937,
+          3.26451
+        ],
+        "tuned": [
+          3.738496,
+          3.345563,
+          4.09189
+        ]
+      },
+      "median_ms": {
+        "baseline": 4.062906,
+        "serial": 3.26451,
+        "tuned": 3.738496
+      }
+    },
+    {
+      "training": 32,
+      "queries": 512,
+      "seed": 513,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 6.328271240363392e-15
+      },
+      "selected": {
+        "block": 64,
+        "workers": 4
+      },
+      "first_ms": 17.872857,
+      "raw_ms": {
+        "baseline": [
+          3.687078,
+          3.603001,
+          3.448668
+        ],
+        "serial": [
+          3.761671,
+          3.646667,
+          3.579671
+        ],
+        "tuned": [
+          3.428237,
+          3.84336,
+          3.653747
+        ]
+      },
+      "median_ms": {
+        "baseline": 3.603001,
+        "serial": 3.646667,
+        "tuned": 3.653747
+      }
+    },
+    {
+      "training": 128,
+      "queries": 512,
+      "seed": 17,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 6.307237718217173e-14
+      },
+      "selected": {
+        "block": 16,
+        "workers": 2
+      },
+      "first_ms": 82.592658,
+      "raw_ms": {
+        "baseline": [
+          21.375878,
+          7.778102,
+          12.282521
+        ],
+        "serial": [
+          7.960813,
+          6.924098,
+          9.317468
+        ],
+        "tuned": [
+          8.192523,
+          6.356099,
+          6.270621
+        ]
+      },
+      "median_ms": {
+        "baseline": 12.282521,
+        "serial": 7.960813,
+        "tuned": 6.356099
+      }
+    },
+    {
+      "training": 128,
+      "queries": 512,
+      "seed": 91,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 7.281415054238849e-14
+      },
+      "selected": {
+        "block": 64,
+        "workers": 4
+      },
+      "first_ms": 80.065583,
+      "raw_ms": {
+        "baseline": [
+          8.03113,
+          8.926211,
+          12.576195
+        ],
+        "serial": [
+          7.632627,
+          9.030423,
+          7.058099
+        ],
+        "tuned": [
+          6.911938,
+          6.035821,
+          6.254286
+        ]
+      },
+      "median_ms": {
+        "baseline": 8.926211,
+        "serial": 7.632627,
+        "tuned": 6.254286
+      }
+    },
+    {
+      "training": 128,
+      "queries": 512,
+      "seed": 513,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 4.664151009858841e-14
+      },
+      "selected": {
+        "block": 16,
+        "workers": 4
+      },
+      "first_ms": 89.833505,
+      "raw_ms": {
+        "baseline": [
+          11.340778,
+          20.183678,
+          8.806265
+        ],
+        "serial": [
+          7.294437,
+          8.675483,
+          7.826355
+        ],
+        "tuned": [
+          7.168847,
+          7.928855,
+          5.400616
+        ]
+      },
+      "median_ms": {
+        "baseline": 11.340778,
+        "serial": 7.826355,
+        "tuned": 7.168847
+      }
+    },
+    {
+      "training": 512,
+      "queries": 512,
+      "seed": 17,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 2.811401285385262e-13
+      },
+      "selected": {
+        "block": 1,
+        "workers": 4
+      },
+      "first_ms": 915.689118,
+      "raw_ms": {
+        "baseline": [
+          163.066959,
+          78.397073,
+          78.242894
+        ],
+        "serial": [
+          83.754814,
+          67.436479,
+          68.829453
+        ],
+        "tuned": [
+          46.058586,
+          56.873455,
+          33.266167
+        ]
+      },
+      "median_ms": {
+        "baseline": 78.397073,
+        "serial": 68.829453,
+        "tuned": 46.058586
+      }
+    },
+    {
+      "training": 512,
+      "queries": 512,
+      "seed": 91,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 1.9745143020610811e-13
+      },
+      "selected": {
+        "block": 16,
+        "workers": 4
+      },
+      "first_ms": 988.908555,
+      "raw_ms": {
+        "baseline": [
+          78.798454,
+          76.24331,
+          87.336063
+        ],
+        "serial": [
+          68.281525,
+          66.774073,
+          125.732477
+        ],
+        "tuned": [
+          46.254508,
+          46.027194,
+          55.583857
+        ]
+      },
+      "median_ms": {
+        "baseline": 78.798454,
+        "serial": 68.281525,
+        "tuned": 46.254508
+      }
+    },
+    {
+      "training": 512,
+      "queries": 512,
+      "seed": 513,
+      "max_abs_difference": {
+        "mean": 0.0,
+        "std_dev": 2.031734155916176e-13
+      },
+      "selected": {
+        "block": 1,
+        "workers": 4
+      },
+      "first_ms": 836.96761,
+      "raw_ms": {
+        "baseline": [
+          83.478863,
+          74.013847,
+          77.823836
+        ],
+        "serial": [
+          67.946809,
+          68.988809,
+          64.297553
+        ],
+        "tuned": [
+          34.074583,
+          37.15524,
+          33.902513
+        ]
+      },
+      "median_ms": {
+        "baseline": 77.823836,
+        "serial": 67.946809,
+        "tuned": 34.074583
+      }
+    }
+  ]
+}

@@ -1,11 +1,19 @@
 //! Run numerical studies using tabulated data or a configured batch connection.
 #![forbid(unsafe_code)]
+mod adaptive_pareto;
 mod advanced;
 mod comparison;
 pub mod curve;
+mod discover;
+mod inverse;
+mod mesh;
 mod operating;
 mod pareto;
+mod prediction;
+pub mod project;
 mod surrogate;
+mod uncertainty;
+pub mod workflow;
 use anyhow::{ensure, Context, Result};
 use ntk_adapters::batch::BatchSolver;
 use ntk_core::Solver;
@@ -26,6 +34,16 @@ use std::{
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Study {
+    Workflow(Box<workflow::Experiment>),
+    Project(Box<project::Job>),
+    MeshConvergence(Box<mesh::Job>),
+    RefineMesh {
+        request: ntk_convergence::mesh::Refinement,
+    },
+    Discover(Box<discover::Job>),
+    Calibrate(Box<inverse::Job>),
+    Uncertainty(Box<uncertainty::Job>),
+    AdaptivePareto(Box<adaptive_pareto::Job>),
     OperatingPoint(Box<operating::Job>),
     Compare1d(Box<comparison::Job>),
     CurveFit(Box<curve::Job>),
@@ -37,6 +55,8 @@ enum Study {
     Nsga2(Box<pareto::Job>),
     Ahgp(Box<surrogate::Job>),
     GaussianProcess {
+        #[serde(default)]
+        prediction: prediction::Policy,
         samples: Vec<ntk_surrogate::Sample>,
         kernel: ntk_surrogate::Kernel,
         #[serde(default)]
@@ -277,6 +297,24 @@ fn run(
     progress: &dyn Fn(&str),
 ) -> Result<(Value, bool)> {
     let quantity = match &job {
+        Study::Workflow(spec) => return spec.run(workspace, profile, cancel, progress),
+        Study::Project(spec) => return spec.run(workspace, profile, cancel, progress),
+        Study::Discover(spec) => return spec.run(&cancel),
+        Study::MeshConvergence(spec) => return spec.run(workspace, profile, cancel),
+        Study::RefineMesh { request } => {
+            ensure!(
+                profile.is_none(),
+                "refinement takes local indicators, not a solver profile"
+            );
+            let report = request.run()?;
+            return Ok((
+                json!({"kind":"refine_mesh","report":report}),
+                report.target_reached,
+            ));
+        }
+        Study::Calibrate(spec) => return spec.run(workspace, profile, cancel),
+        Study::Uncertainty(spec) => return spec.run(workspace, profile, cancel),
+        Study::AdaptivePareto(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::OperatingPoint(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::AdaptLineMesh { request } => {
             let mut request = request.clone();
@@ -313,6 +351,7 @@ fn run(
         Study::Nsga2(spec) => return spec.run(workspace, profile, cancel),
         Study::Ahgp(spec) => return spec.run(workspace, profile, cancel),
         Study::GaussianProcess {
+            prediction,
             samples,
             kernel,
             shape,
@@ -321,6 +360,8 @@ fn run(
             queries,
         } => {
             ensure!(!queries.is_empty(), "need at least one query");
+            let rows = samples.len().saturating_add(updates.len());
+            prediction.check_memory(rows, queries.len())?;
             let mut gp = ntk_surrogate::GaussianProcess::fit_with(
                 samples,
                 kernel.clone(),
@@ -331,13 +372,8 @@ fn run(
                 ensure!(!cancel.load(Ordering::Relaxed), "study cancelled");
                 gp = gp.appended(s.clone())?;
             }
-            let predictions = queries
-                .iter()
-                .map(|x| {
-                    ensure!(!cancel.load(Ordering::Relaxed), "study cancelled");
-                    gp.predict(x)
-                })
-                .collect::<Result<Vec<_>>>()?;
+            let predictions = prediction.predict(&gp,queries,workspace,
+                json!({"rows":rows,"dimensions":kernel.length_scales.len(),"shape":shape,"trend":trend,"fixed_mean":kernel.mean.is_some()}), &cancel)?;
             return Ok((
                 json!({"kind":"gaussian_process","report":{"intercept":gp.intercept(),"predictions":predictions,"jitter":gp.jitter,"cholesky_pivot_ratio":gp.pivot_ratio}}),
                 true,

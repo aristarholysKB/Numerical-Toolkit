@@ -1,0 +1,50 @@
+{
+  "version": "1.7.0",
+  "test": "synthetic 200 ms delay plus y=2x+3",
+  "worker_killed": true,
+  "reassigned": true,
+  "serialized_license": true,
+  "tamper_detected": true,
+  "duplicate_requests": 3,
+  "unique_tasks": 2,
+  "runs": [
+    {
+      "seed": 17,
+      "workers_1": 2.0787399720002213,
+      "workers_2": 0.9497910709997086,
+      "speedup": 2.188628673685288
+    },
+    {
+      "seed": 91,
+      "workers_2": 0.9558066639997378,
+      "workers_1": 1.935064938999858,
+      "speedup": 2.0245359358578283
+    },
+    {
+      "seed": 130,
+      "workers_1": 2.0115947320000487,
+      "workers_2": 0.9814450300000317,
+      "speedup": 2.0496254711279995
+    },
+    {
+      "seed": 513,
+      "workers_2": 0.9751713670002573,
+      "workers_1": 1.8824348839998493,
+      "speedup": 1.9303631625182371
+    },
+    {
+      "seed": 610,
+      "workers_1": 1.8974674320002123,
+      "workers_2": 0.9965431949999584,
+      "speedup": 1.9040493593459253
+    }
+  ],
+  "median_speedup": 2.0245359358578283,
+  "parallel_efficiency": 1.0122679679289142,
+  "bootstrap_95": [
+    1.9040493593459253,
+    2.188628673685288
+  ],
+  "max_abs_error": 0,
+  "evaluations_per_run": 4
+}

@@ -31,6 +31,7 @@ const PEAK: Option<&str> = Some("adapters/generic/peak/profile.json");
 const LOADS: Option<&str> = Some("adapters/generic/two-loads/profile.json");
 const PRESETS: &[Preset] = &[
     preset!("Интерполяция", "Interpolation", "interpolate", None),
+    preset!("Единый расчёт", "Unified workflow", "workflow", None),
     preset!(
         "Рабочая точка",
         "Operating point",
@@ -41,6 +42,33 @@ const PRESETS: &[Preset] = &[
         "Вольфрам: сравнение моделей",
         "Tungsten: compare surrogate models",
         "tungsten-compare",
+        None
+    ),
+    preset!(
+        "Адаптивный поиск Парето",
+        "Adaptive Pareto search",
+        "adaptive-pareto",
+        None
+    ),
+    preset!(
+        "Неопределённость",
+        "Uncertainty and risk",
+        "uncertainty",
+        None
+    ),
+    preset!("Анализ факторов", "Factor screening", "screening", None),
+    preset!("Калибровка", "Model calibration", "calibrate", None),
+    preset!(
+        "Поиск зависимостей",
+        "Expression discovery",
+        "discover",
+        None
+    ),
+    preset!("Подбор сетки", "Mesh selection", "mesh-convergence", None),
+    preset!(
+        "Адаптация сетки",
+        "Local mesh refinement",
+        "refine-mesh",
         None
     ),
     preset!("Фронт Парето", "Pareto front (NSGA-II)", "nsga2", None),
@@ -100,6 +128,7 @@ struct Task {
     handle: thread::JoinHandle<Result<(Value, bool, PathBuf)>>,
 }
 pub(crate) struct Studies {
+    dashboard: crate::dashboard::Dashboard,
     choice: usize,
     json: String,
     profile: String,
@@ -110,6 +139,7 @@ pub(crate) struct Studies {
 impl Default for Studies {
     fn default() -> Self {
         Self {
+            dashboard: Default::default(),
             choice: 0,
             json: PRESETS[0].job.into(),
             profile: String::new(),
@@ -129,7 +159,7 @@ impl Drop for Studies {
 }
 impl Studies {
     fn start(&mut self, workspace: &Path) -> Result<()> {
-        let study: Value = serde_json::from_str(&self.json)?;
+        let study = self.dashboard.wrap(serde_json::from_str(&self.json)?);
         let dir = workspace.to_owned();
         let profile = (!self.profile.trim().is_empty()).then(|| dir.join(self.profile.trim()));
         let cancel = Arc::new(AtomicBool::new(false));
@@ -138,6 +168,13 @@ impl Studies {
             .name("ntk-study".into())
             .spawn(move || {
                 let (r, complete) = ntk_studies::execute(study, &dir, profile.as_deref(), flag)?;
+                if let Some(record) = r.pointer("/report/entry/record") {
+                    if let Some(path) = r.pointer("/report/directory").and_then(Value::as_str) {
+                        let mut result = record["result"].clone();
+                        result["study"] = record["study"].clone();
+                        return Ok((result, complete, Path::new(path).join("report.json")));
+                    }
+                }
                 let id = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
                 let folder = dir.join("results");
                 fs::create_dir_all(&folder)?;
@@ -166,8 +203,10 @@ impl Studies {
                 Err(e) => self.error = format!("{e:#}"),
             }
         }
+        self.dashboard.monitor(ui, workspace);
         let busy = self.task.is_some();
         ui.add_enabled_ui(!busy, |ui| {
+            ui.label(t("1   Выбор исследования", "1   Select a study"));
             let old = self.choice;
             egui::ComboBox::from_id_salt("study-type")
                 .selected_text(t(PRESETS[old].ru, PRESETS[old].en))
@@ -191,6 +230,7 @@ impl Studies {
                 self.result = None;
                 self.error.clear();
             }
+            self.dashboard.wizard(ui, &mut self.json, workspace);
             ui.label(t("Задание JSON", "JSON study"));
             egui::ScrollArea::vertical()
                 .id_salt("study-source")
@@ -233,6 +273,7 @@ impl Studies {
                     "Stopped before tolerance was met",
                 ));
             }
+            self.dashboard.plot(ui, r);
             let mut summary = r.get("report").cloned().unwrap_or_else(|| r.clone());
             if let Some(obj) = summary.as_object_mut() {
                 obj.remove("study");

@@ -11,7 +11,7 @@ use ntk_sampling::{design, Design};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-#[derive(Clone, Copy, Default, Deserialize)]
+#[derive(Clone, Copy, Default, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Acquisition {
     #[default]
@@ -21,6 +21,30 @@ pub enum Acquisition {
     LowerConfidenceBound,
     MaxVariance,
     SpaceFilling,
+    Curvature,
+    LocalError,
+    /// Weights for standard deviation, curvature, local cross-validation error and EI.
+    Hybrid {
+        weights: [f64; 4],
+        alpha: f64,
+        epsilon: f64,
+    },
+}
+impl Acquisition {
+    pub fn validate(self) -> Result<()> {
+        if let Self::Hybrid {
+            weights,
+            alpha,
+            epsilon,
+        } = self
+        {
+            ensure!(weights.iter().all(|w| w.is_finite() && *w >= 0.)
+                && weights.iter().sum::<f64>().is_finite() && weights.iter().any(|w| *w > 0.)
+                && alpha.is_finite() && alpha >= 0. && epsilon.is_finite() && epsilon > 0.,
+                "hybrid requires nonnegative weights with positive sum, nonnegative alpha and positive epsilon");
+        }
+        Ok(())
+    }
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -79,8 +103,52 @@ fn probability(z: f64) -> f64 {
 fn within(value: f64, lower: Option<f64>, upper: Option<f64>) -> bool {
     lower.is_none_or(|x| value >= x) && upper.is_none_or(|x| value <= x)
 }
+fn curvature(gp: &Hierarchy, point: &[f64], bounds: &[[f64; 2]]) -> Result<f64> {
+    let mut x = point.to_vec();
+    let mut total = 0.;
+    for (i, &[lo, hi]) in bounds.iter().enumerate() {
+        let h = 0.01 * (hi - lo);
+        ensure!(
+            h > 0. && lo + h > lo && hi - h < hi,
+            "coordinate range too narrow for curvature"
+        );
+        let center = point[i].clamp(lo + h, hi - h);
+        let mut sample = |v| -> Result<_> {
+            x[i] = v;
+            Ok(gp.predict(&x)?.mean)
+        };
+        let a = sample((center - h).max(lo))?;
+        let b = sample(center)?;
+        let c = sample((center + h).min(hi))?;
+        x[i] = point[i];
+        total += ((a - b) + (c - b)).abs() / 0.01_f64.powi(2);
+    }
+    ensure!(total.is_finite(), "curvature overflow");
+    Ok(total)
+}
+
+fn normalize_hybrid(scored: &mut [(Proposal, f64)], terms: &[[f64; 4]], weights: [f64; 4]) {
+    let maxima: [f64; 4] = std::array::from_fn(|i| terms.iter().map(|t| t[i]).fold(0., f64::max));
+    let sum = weights.iter().sum::<f64>();
+    for ((_, utility), t) in scored.iter_mut().zip(terms) {
+        *utility = (0..4)
+            .filter(|&i| maxima[i] > 0.)
+            .map(|i| (weights[i] / sum) * (t[i] / maxima[i]))
+            .sum();
+    }
+}
 impl Request {
     pub fn recommend(&self, check: impl Fn() -> Result<()>) -> Result<Vec<Proposal>> {
+        self.rank(None, check)
+    }
+
+    /// Reuse a model fitted to this request's samples and hierarchy options.
+    pub fn rank(
+        &self,
+        fitted: Option<&Hierarchy>,
+        check: impl Fn() -> Result<()>,
+    ) -> Result<Vec<Proposal>> {
+        self.acquisition.validate()?;
         ensure!(
             !self.bounds.is_empty()
                 && self
@@ -142,12 +210,27 @@ impl Request {
             methods: vec![crate::hierarchy::Method::Global],
             ..Default::default()
         };
-        let objective = Hierarchy::fit(
-            &self.samples,
-            &[],
-            self.options.as_ref().unwrap_or(&default),
-            &check,
-        )?;
+        let options = self.options.as_ref().unwrap_or(&default);
+        let owned;
+        let objective = match fitted {
+            Some(model) => model,
+            None => {
+                owned = Hierarchy::fit(&self.samples, &[], options, &check)?;
+                &owned
+            }
+        };
+        let residuals = if matches!(self.acquisition, Acquisition::LocalError)
+            || matches!(self.acquisition,Acquisition::Hybrid {weights,..} if weights[2] > 0.)
+        {
+            let predictions = objective.validation_predictions(&self.samples, &[], options)?;
+            predictions
+                .into_iter()
+                .zip(&self.samples)
+                .map(|(p, s)| (s.value - p).abs())
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        };
         let mut models = Vec::new();
         for c in &self.constraints {
             check()?;
@@ -194,6 +277,7 @@ impl Request {
                 .sqrt()
         };
         let mut scored = Vec::new();
+        let mut terms = Vec::new();
         let mut seen = BTreeSet::new();
         for c in pool {
             check()?;
@@ -210,11 +294,13 @@ impl Request {
             if !inside(&c.point, trust) {
                 continue;
             }
-            let nearest = self
+            let (nearest_id, nearest) = self
                 .samples
                 .iter()
                 .map(|s| distance(&s.point, &c.point))
-                .fold(f64::INFINITY, f64::min);
+                .enumerate()
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+                .context("empty training set")?;
             if nearest == 0. || nearest < separation {
                 continue;
             }
@@ -235,6 +321,24 @@ impl Request {
                 };
             }
             let utility = match (incumbent, self.acquisition) {
+                (_, Acquisition::LocalError) => residuals[nearest_id],
+                (_, Acquisition::Curvature) => curvature(objective, &c.point, &self.bounds)?,
+                (_, Acquisition::Hybrid { weights, .. }) => {
+                    let bend = if weights[1] > 0. {
+                        curvature(objective, &c.point, &self.bounds)?
+                    } else {
+                        0.
+                    };
+                    let error = residuals.get(nearest_id).copied().unwrap_or(0.);
+                    let ei =
+                        incumbent.map_or(0., |best| improvement(sign * p.mean, p.std_dev, best));
+                    ensure!(
+                        ei.is_finite() && error.is_finite(),
+                        "non-finite hybrid component"
+                    );
+                    terms.push([p.std_dev, bend, error, ei]);
+                    0.
+                }
                 (_, Acquisition::SpaceFilling) => nearest,
                 (_, Acquisition::MaxVariance) => p.std_dev.powi(2),
                 (None, _) => 1.,
@@ -263,6 +367,18 @@ impl Request {
                 utility,
             ));
         }
+        if let Acquisition::Hybrid { weights, .. } = self.acquisition {
+            normalize_hybrid(&mut scored, &terms, weights);
+            if scored.iter().all(|(_, value)| *value == 0.) {
+                for (p, utility) in &mut scored {
+                    *utility = self
+                        .samples
+                        .iter()
+                        .map(|s| distance(&s.point, &p.point))
+                        .fold(f64::INFINITY, f64::min);
+                }
+            }
+        }
         // Confidence bounds are signed. Shift by a common pool lower bound before dividing by cost.
         let floor = if matches!(
             self.acquisition,
@@ -287,7 +403,15 @@ impl Request {
                         *utility = utility.min(distance(&last.point, &p.point));
                     }
                 }
-                p.utility_per_cost = (*utility - floor) * p.feasibility / p.cost;
+                let denominator = match self.acquisition {
+                    Acquisition::Hybrid { alpha, epsilon, .. } => (p.cost + epsilon).powf(alpha),
+                    _ => p.cost,
+                };
+                ensure!(
+                    denominator > 0. && denominator.is_finite(),
+                    "cost outside numeric range"
+                );
+                p.utility_per_cost = (*utility - floor) * p.feasibility / denominator;
                 ensure!(
                     p.utility_per_cost.is_finite(),
                     "nonfinite cost-adjusted acquisition"

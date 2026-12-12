@@ -1,0 +1,660 @@
+{
+  "version": "ntk-cli 1.8.0",
+  "poisson": {
+    "cost_unit": "elements",
+    "diagnostics": [
+      {
+        "applicable": true,
+        "eligible": false,
+        "index": 3,
+        "series": {
+          "consecutive_orders_consistent": true,
+          "estimates": [
+            {
+              "extrapolated": 0.6366191041250682,
+              "fine_error_estimate": 0.0005106997869861935,
+              "gci_fine_absolute": 0.0006383747337327419,
+              "gci_fine_percent": 0.10035628037284278,
+              "observed_order": 2.0017640955648583,
+              "refinement_ratio": 2.0
+            },
+            {
+              "extrapolated": 0.6366085272779866,
+              "fine_error_estimate": 0.0020347217182526875,
+              "gci_fine_absolute": 0.0025434021478158595,
+              "gci_fine_percent": 0.40080478039468076,
+              "observed_order": 2.007379982153754,
+              "refinement_ratio": 2.0
+            }
+          ]
+        }
+      },
+      {
+        "applicable": true,
+        "eligible": true,
+        "index": 4,
+        "series": {
+          "consecutive_orders_consistent": true,
+          "estimates": [
+            {
+              "extrapolated": 0.6366197311254477,
+              "fine_error_estimate": 0.00012779305750864467,
+              "gci_fine_absolute": 0.00015974132188580585,
+              "gci_fine_percent": 0.02509714771418756,
+              "observed_order": 2.0004361453516633,
+              "refinement_ratio": 2.0
+            },
+            {
+              "extrapolated": 0.6366191041250682,
+              "fine_error_estimate": 0.0005106997869861935,
+              "gci_fine_absolute": 0.0006383747337327419,
+              "gci_fine_percent": 0.10035628037284278,
+              "observed_order": 2.0017640955648583,
+              "refinement_ratio": 2.0
+            }
+          ]
+        }
+      }
+    ],
+    "evaluations": 5,
+    "levels": [
+      {
+        "cache_hit": false,
+        "cost": 4.0,
+        "dofs": 5,
+        "elapsed_ms": 0,
+        "spacing": 0.25,
+        "value": 0.6037181999734937
+      },
+      {
+        "cache_hit": false,
+        "cost": 8.0,
+        "dofs": 9,
+        "elapsed_ms": 0,
+        "spacing": 0.125,
+        "value": 0.6284278999617662
+      },
+      {
+        "cache_hit": false,
+        "cost": 16.0,
+        "dofs": 17,
+        "elapsed_ms": 0,
+        "spacing": 0.0625,
+        "value": 0.6345738055597339
+      },
+      {
+        "cache_hit": false,
+        "cost": 32.0,
+        "dofs": 33,
+        "elapsed_ms": 0,
+        "spacing": 0.03125,
+        "value": 0.636108404338082
+      },
+      {
+        "cache_hit": false,
+        "cost": 64.0,
+        "dofs": 65,
+        "elapsed_ms": 0,
+        "spacing": 0.015625,
+        "value": 0.636491938067939
+      }
+    ],
+    "selected": {
+      "cache_hit": false,
+      "cost": 64.0,
+      "dofs": 65,
+      "elapsed_ms": 0,
+      "spacing": 0.015625,
+      "value": 0.636491938067939
+    },
+    "selected_index": 4,
+    "solver_calls": 0,
+    "stop": "target_reached"
+  },
+  "exact": 0.6366197723675814,
+  "abs_error": 0.00012783429964235982,
+  "summary": {
+    "residual": {
+      "median": 0.024637575884693667,
+      "minimum": 0.010243429469123136,
+      "maximum": 0.04459539320888513,
+      "bootstrap_95": [
+        0.014936503469033592,
+        0.029990957245604764
+      ]
+    },
+    "goal": {
+      "median": 0.03190982033775419,
+      "minimum": 0.014015711397529626,
+      "maximum": 0.04698747108166907,
+      "bootstrap_95": [
+        0.01865898477331501,
+        0.037795317799073136
+      ]
+    },
+    "learned": {
+      "median": 0.019568383112929296,
+      "minimum": 0.010243429469123136,
+      "maximum": 0.0372814651562499,
+      "bootstrap_95": [
+        0.013607003524842084,
+        0.024117333578607923
+      ]
+    },
+    "uniform": {
+      "median": 0.021588503347286264,
+      "minimum": 0.015229099513114798,
+      "maximum": 0.03086431069958231,
+      "bootstrap_95": [
+        0.01853532595141901,
+        0.028304304884139743
+      ]
+    }
+  },
+  "observations": [
+    {
+      "seed": 42,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.01498634987628905,
+      "marked": [
+        1,
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "seed": 42,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.02155813740534054,
+      "marked": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "seed": 42,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.01498634987628905,
+      "marked": [
+        3,
+        1,
+        2,
+        6
+      ]
+    },
+    {
+      "seed": 42,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.019442996537113774
+    },
+    {
+      "seed": 91,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.04459539320888513,
+      "marked": [
+        2,
+        1,
+        6,
+        4
+      ]
+    },
+    {
+      "seed": 91,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.04698747108166907,
+      "marked": [
+        1,
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "seed": 91,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.0372814651562499,
+      "marked": [
+        6,
+        2,
+        3,
+        0
+      ]
+    },
+    {
+      "seed": 91,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.02954889669690614
+    },
+    {
+      "seed": 130,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.027931792460328297,
+      "marked": [
+        3,
+        4,
+        2,
+        7
+      ]
+    },
+    {
+      "seed": 130,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.03155964620241328,
+      "marked": [
+        3,
+        2,
+        1,
+        4
+      ]
+    },
+    {
+      "seed": 130,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.01982362140811186,
+      "marked": [
+        3,
+        4,
+        7,
+        1
+      ]
+    },
+    {
+      "seed": 130,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.027909989921127268
+    },
+    {
+      "seed": 211,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.026026187385415924,
+      "marked": [
+        6,
+        7,
+        4,
+        3
+      ]
+    },
+    {
+      "seed": 211,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.037021459188292145,
+      "marked": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "seed": 211,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.024401147620040742,
+      "marked": [
+        6,
+        7,
+        2,
+        0
+      ]
+    },
+    {
+      "seed": 211,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.021004359131149064
+    },
+    {
+      "seed": 513,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.010243429469123136,
+      "marked": [
+        3,
+        2,
+        7,
+        4
+      ]
+    },
+    {
+      "seed": 513,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.015759832141289478,
+      "marked": [
+        3,
+        2,
+        4,
+        0
+      ]
+    },
+    {
+      "seed": 513,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.010243429469123136,
+      "marked": [
+        3,
+        7,
+        2,
+        4
+      ]
+    },
+    {
+      "seed": 513,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.015229099513114798
+    },
+    {
+      "seed": 610,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.03205012203088123,
+      "marked": [
+        4,
+        5,
+        6,
+        3
+      ]
+    },
+    {
+      "seed": 610,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.03947115462839674,
+      "marked": [
+        4,
+        5,
+        3,
+        0
+      ]
+    },
+    {
+      "seed": 610,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.024634899736812675,
+      "marked": [
+        4,
+        6,
+        5,
+        7
+      ]
+    },
+    {
+      "seed": 610,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.03086431069958231
+    },
+    {
+      "seed": 811,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.03971079576421118,
+      "marked": [
+        0,
+        5,
+        1,
+        4
+      ]
+    },
+    {
+      "seed": 811,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.034710855576140814,
+      "marked": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "seed": 811,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.0238335195371751,
+      "marked": [
+        0,
+        3,
+        5,
+        2
+      ]
+    },
+    {
+      "seed": 811,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.02869861984715222
+    },
+    {
+      "seed": 934,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.014886657061778134,
+      "marked": [
+        1,
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "seed": 934,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.014886657061778134,
+      "marked": [
+        1,
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "seed": 934,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.012227657173395119,
+      "marked": [
+        1,
+        0,
+        3,
+        5
+      ]
+    },
+    {
+      "seed": 934,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.01814027486637533
+    },
+    {
+      "seed": 1337,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.019890778118261038,
+      "marked": [
+        7,
+        6,
+        5,
+        4
+      ]
+    },
+    {
+      "seed": 1337,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.03856917640985412,
+      "marked": [
+        2,
+        3,
+        5,
+        1
+      ]
+    },
+    {
+      "seed": 1337,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.01774415863376693,
+      "marked": [
+        7,
+        5,
+        4,
+        3
+      ]
+    },
+    {
+      "seed": 1337,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.022172647563423468
+    },
+    {
+      "seed": 1510,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.02660422717448981,
+      "marked": [
+        4,
+        5,
+        6,
+        3
+      ]
+    },
+    {
+      "seed": 1510,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.03225999447309511,
+      "marked": [
+        4,
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "seed": 1510,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.021629722360665387,
+      "marked": [
+        4,
+        6,
+        3,
+        1
+      ]
+    },
+    {
+      "seed": 1510,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.026261782605686686
+    },
+    {
+      "seed": 1723,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.014056132601625988,
+      "marked": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "seed": 1723,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.014015711397529626,
+      "marked": [
+        1,
+        2,
+        3,
+        0
+      ]
+    },
+    {
+      "seed": 1723,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.011811405390020967,
+      "marked": [
+        1,
+        3,
+        2,
+        5
+      ]
+    },
+    {
+      "seed": 1723,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.01893037703646269
+    },
+    {
+      "seed": 1907,
+      "policy": "residual",
+      "dofs": 13,
+      "l2_error": 0.02324896438397141,
+      "marked": [
+        7,
+        6,
+        1,
+        0
+      ]
+    },
+    {
+      "seed": 1907,
+      "policy": "goal",
+      "dofs": 13,
+      "l2_error": 0.029790055043589718,
+      "marked": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "seed": 1907,
+      "policy": "learned",
+      "dofs": 13,
+      "l2_error": 0.019313144817746732,
+      "marked": [
+        7,
+        1,
+        5,
+        0
+      ]
+    },
+    {
+      "seed": 1907,
+      "policy": "uniform",
+      "dofs": 13,
+      "l2_error": 0.017853510748724294
+    }
+  ]
+}

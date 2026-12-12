@@ -1,0 +1,27 @@
+{
+  "lease_ms": 5000,
+  "timeout_ms": 30000,
+  "attempts": 2,
+  "licenses": {"demo": 1},
+  "workers": [
+    {"name": "alpha", "resources": {"cpu": 1, "ram_mib": 512}, "speed": 1.5, "transfer_mib_s": 100},
+    {"name": "beta", "resources": {"cpu": 1, "ram_mib": 512}, "speed": 1, "transfer_mib_s": 100}
+  ],
+  "jobs": [
+    {
+      "id": "integral",
+      "priority": 2,
+      "needs": {"cpu": 1, "ram_mib": 64},
+      "expected_ms": 50,
+      "task": {"kind": "study", "job": {"kind": "integrate", "method": "simpson", "nodes": [[0,0],[1,1],[2,4]]}}
+    },
+    {
+      "id": "interpolation",
+      "priority": 1,
+      "license": "demo",
+      "needs": {"cpu": 1, "ram_mib": 64},
+      "expected_ms": 25,
+      "task": {"kind": "study", "job": {"kind": "interpolate", "method": "linear", "nodes": [[0,0],[1,1],[2,4]], "queries": [1.5]}}
+    }
+  ]
+}

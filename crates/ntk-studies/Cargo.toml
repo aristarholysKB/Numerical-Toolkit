@@ -10,6 +10,7 @@ publish.workspace = true
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 ntk-adapters.workspace = true
 ntk-core.workspace = true
 ntk-optimize.workspace = true
@@ -23,3 +24,5 @@ ntk-integration.workspace = true
 ntk-roots.workspace = true
 ntk-runtime.workspace = true
 csv = "1.3"
+
+nalgebra.workspace = true

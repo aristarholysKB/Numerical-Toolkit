@@ -1,0 +1,289 @@
+{
+  "version": "ntk-cli 1.5.0",
+  "model": "x+y+xy",
+  "design": "independent U(0,1)",
+  "draws_per_alternative": 256,
+  "exact": {
+    "mean": 1.25,
+    "variance": 0.3819444444444444
+  },
+  "results": {
+    "random": {
+      "runs": [
+        {
+          "seed": 17,
+          "mean_error": 0.03295411409648974,
+          "variance_error": 0.020533075804069212,
+          "pce_mean_error": 2.220446049250313e-16,
+          "pce_variance_error": 1.6653345369377348e-16
+        },
+        {
+          "seed": 91,
+          "mean_error": 0.01793289243591678,
+          "variance_error": 0.004705198487052753,
+          "pce_mean_error": 6.661338147750939e-16,
+          "pce_variance_error": 2.7755575615628914e-16
+        },
+        {
+          "seed": 130,
+          "mean_error": 0.07268884420558419,
+          "variance_error": 0.03048418844544787,
+          "pce_mean_error": 1.9984014443252818e-15,
+          "pce_variance_error": 1.3877787807814457e-15
+        },
+        {
+          "seed": 513,
+          "mean_error": 0.043735093724909246,
+          "variance_error": 0.030083813771234313,
+          "pce_mean_error": 1.3322676295501878e-15,
+          "pce_variance_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 610,
+          "mean_error": 0.004370152543384576,
+          "variance_error": 0.05572711624902921,
+          "pce_mean_error": 2.220446049250313e-16,
+          "pce_variance_error": 5.551115123125783e-16
+        },
+        {
+          "seed": 811,
+          "mean_error": 0.01683382910187281,
+          "variance_error": 0.015014192642742286,
+          "pce_mean_error": 3.843592111252292e-13,
+          "pce_variance_error": 1.8168799797990687e-13
+        },
+        {
+          "seed": 934,
+          "mean_error": 0.04223987690636499,
+          "variance_error": 0.0038378361024338226,
+          "pce_mean_error": 6.661338147750939e-16,
+          "pce_variance_error": 1.1102230246251565e-16
+        },
+        {
+          "seed": 1337,
+          "mean_error": 0.003596742548226173,
+          "variance_error": 0.007572399344936809,
+          "pce_mean_error": 2.4424906541753444e-15,
+          "pce_variance_error": 7.66053886991358e-15
+        }
+      ],
+      "summary": {
+        "mean_error": {
+          "median": 0.02544350326620326,
+          "minimum": 0.003596742548226173,
+          "maximum": 0.07268884420558419,
+          "bootstrap_median_95": [
+            0.004370152543384576,
+            0.043735093724909246
+          ]
+        },
+        "variance_error": {
+          "median": 0.01777363422340575,
+          "minimum": 0.0038378361024338226,
+          "maximum": 0.05572711624902921,
+          "bootstrap_median_95": [
+            0.004705198487052753,
+            0.03048418844544787
+          ]
+        },
+        "pce_mean_error": {
+          "median": 9.992007221626409e-16,
+          "minimum": 2.220446049250313e-16,
+          "maximum": 3.843592111252292e-13,
+          "bootstrap_median_95": [
+            2.220446049250313e-16,
+            2.4424906541753444e-15
+          ]
+        },
+        "pce_variance_error": {
+          "median": 4.163336342344337e-16,
+          "minimum": 1.1102230246251565e-16,
+          "maximum": 1.8168799797990687e-13,
+          "bootstrap_median_95": [
+            1.6653345369377348e-16,
+            7.66053886991358e-15
+          ]
+        }
+      }
+    },
+    "latin_hypercube": {
+      "runs": [
+        {
+          "seed": 17,
+          "mean_error": 0.009401631229263074,
+          "variance_error": 0.04136548373241983,
+          "pce_mean_error": 1.1102230246251565e-15,
+          "pce_variance_error": 4.440892098500626e-16
+        },
+        {
+          "seed": 91,
+          "mean_error": 0.0005034807138688535,
+          "variance_error": 0.007873981942497221,
+          "pce_mean_error": 1.5543122344752192e-15,
+          "pce_variance_error": 6.661338147750939e-16
+        },
+        {
+          "seed": 130,
+          "mean_error": 0.001272519262324856,
+          "variance_error": 0.0001792946370183235,
+          "pce_mean_error": 2.220446049250313e-16,
+          "pce_variance_error": 7.771561172376096e-16
+        },
+        {
+          "seed": 513,
+          "mean_error": 0.0008198564471109115,
+          "variance_error": 0.004749893322046006,
+          "pce_mean_error": 6.661338147750939e-16,
+          "pce_variance_error": 6.106226635438361e-16
+        },
+        {
+          "seed": 610,
+          "mean_error": 0.007125470709197446,
+          "variance_error": 0.03588148823234283,
+          "pce_mean_error": 8.881784197001252e-16,
+          "pce_variance_error": 0.0
+        },
+        {
+          "seed": 811,
+          "mean_error": 0.008002278976218635,
+          "variance_error": 0.0379902392312465,
+          "pce_mean_error": 1.1102230246251565e-15,
+          "pce_variance_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 934,
+          "mean_error": 0.0014970804932497028,
+          "variance_error": 0.0037162736590959367,
+          "pce_mean_error": 8.881784197001252e-16,
+          "pce_variance_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 1337,
+          "mean_error": 0.00040065779191333917,
+          "variance_error": 0.000746257180620824,
+          "pce_mean_error": 2.220446049250313e-16,
+          "pce_variance_error": 0.0
+        }
+      ],
+      "summary": {
+        "mean_error": {
+          "median": 0.0013847998777872794,
+          "minimum": 0.00040065779191333917,
+          "maximum": 0.009401631229263074,
+          "bootstrap_median_95": [
+            0.0005034807138688535,
+            0.008002278976218635
+          ]
+        },
+        "variance_error": {
+          "median": 0.006311937632271614,
+          "minimum": 0.0001792946370183235,
+          "maximum": 0.04136548373241983,
+          "bootstrap_median_95": [
+            0.000746257180620824,
+            0.0379902392312465
+          ]
+        },
+        "pce_mean_error": {
+          "median": 8.881784197001252e-16,
+          "minimum": 2.220446049250313e-16,
+          "maximum": 1.5543122344752192e-15,
+          "bootstrap_median_95": [
+            2.220446049250313e-16,
+            1.1102230246251565e-15
+          ]
+        },
+        "pce_variance_error": {
+          "median": 3.3306690738754696e-16,
+          "minimum": 0.0,
+          "maximum": 7.771561172376096e-16,
+          "bootstrap_median_95": [
+            0.0,
+            6.661338147750939e-16
+          ]
+        }
+      }
+    },
+    "sobol": {
+      "runs": [
+        {
+          "seed": null,
+          "mean_error": 3.814697265625e-06,
+          "variance_error": 2.1249456848559944e-05,
+          "pce_mean_error": 0.0,
+          "pce_variance_error": 5.551115123125783e-17
+        }
+      ],
+      "summary": {
+        "mean_error": {
+          "median": 3.814697265625e-06,
+          "minimum": 3.814697265625e-06,
+          "maximum": 3.814697265625e-06,
+          "bootstrap_median_95": null
+        },
+        "variance_error": {
+          "median": 2.1249456848559944e-05,
+          "minimum": 2.1249456848559944e-05,
+          "maximum": 2.1249456848559944e-05,
+          "bootstrap_median_95": null
+        },
+        "pce_mean_error": {
+          "median": 0.0,
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "bootstrap_median_95": null
+        },
+        "pce_variance_error": {
+          "median": 5.551115123125783e-17,
+          "minimum": 5.551115123125783e-17,
+          "maximum": 5.551115123125783e-17,
+          "bootstrap_median_95": null
+        }
+      }
+    }
+  },
+  "sobol": [
+    {
+      "first_order": 0.491016106572125,
+      "total_order": 0.5089784585226094
+    },
+    {
+      "first_order": 0.49048207780914466,
+      "total_order": 0.5089939736691906
+    }
+  ],
+  "interaction": [
+    0.017962351950484345,
+    0.01851189586004598
+  ],
+  "bootstrap_95": [
+    {
+      "first_order": [
+        0.44087043678571736,
+        0.5209812728615721
+      ],
+      "interaction": [
+        -0.03769374727311128,
+        0.10015370689387085
+      ],
+      "total_order": [
+        0.4655247873272514,
+        0.5484300981395299
+      ]
+    },
+    {
+      "first_order": [
+        0.45032245834018814,
+        0.5338181566184993
+      ],
+      "interaction": [
+        -0.045943048440079993,
+        0.0889540344481079
+      ],
+      "total_order": [
+        0.4739010491771974,
+        0.5544608796443095
+      ]
+    }
+  ]
+}

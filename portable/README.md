@@ -1,13 +1,14 @@
-# Numerical Toolkit 1.3 · Adaptive Numerical Engine
+# Numerical Toolkit 2.0.0
 
 Extract this directory in full to a writable location. On Windows run `ntk.exe`. In a Linux graphical session run `./ntk`. The GUI requires OpenGL. The portable kit includes SQLite, the CLI, the SDK library and examples. A native application or Python client can use the SDK. Standalone numerical studies and the supplied test heater run offline.
 
-Open **Numerical studies** and select **Operating point**, **Tungsten: compare surrogate models**, **Pareto front (NSGA-II)** or an existing numerical preset. The same study job works in the CLI and SDK. The operating-point preset uses the packaged generic heater. For a live engineering model, supply the matching solver profile and installed solver. Read `docs/ENGINEERING_1.2.md` before using historical measurements with a live profile.
+Open **Numerical studies** and select **Unified workflow**, **Operating point**, **Tungsten: compare surrogate models**, **Pareto front (NSGA-II)** or an existing numerical preset. The same study job works in the CLI and SDK. The operating-point preset uses the packaged generic heater. For a live engineering model, supply the matching solver profile and installed solver. Read `docs/ENGINEERING_1.2.md` before using historical measurements with a live profile.
 
 ```sh
 ./ntk-cli approx examples/approx/rates.csv --all --at 15.5 --plot --plot-file rates.html
 ./ntk-cli study --job examples/studies/tungsten-compare.json --workspace comparison
 ./ntk-cli study --job examples/studies/nsga2.json
+./ntk-cli study --job examples/studies/workflow.json
 ./ntk-cli study --job examples/studies/operating-point.json --profile adapters/generic/profile.json --workspace heater
 ```
 

@@ -2,6 +2,7 @@
 use crate::workspace::number;
 use anyhow::{ensure, Context, Result};
 use eframe::egui;
+use ntk_adapters::batch::monitor::Checkpoint;
 use ntk_adapters::batch::BatchSolver;
 use ntk_roots::{Method, RootOptions};
 use ntk_runtime::ManualExperiment;
@@ -25,7 +26,7 @@ enum Start {
         target: f64,
         output: Option<String>,
     },
-    Resume(i64),
+    Resume(i64, Option<PathBuf>),
 }
 struct Progress {
     id: i64,
@@ -35,6 +36,7 @@ struct Job {
     cancel: Arc<AtomicBool>,
     handle: JoinHandle<Result<i64>>,
     progress: mpsc::Receiver<Progress>,
+    telemetry: mpsc::Receiver<Checkpoint>,
 }
 pub(crate) struct Connections {
     path: String,
@@ -46,6 +48,8 @@ pub(crate) struct Connections {
     method: Method,
     job: Option<Job>,
     progress: Option<Progress>,
+    snapshot: Option<Checkpoint>,
+    recovery: String,
     message: String,
 }
 impl Default for Connections {
@@ -65,6 +69,8 @@ impl Default for Connections {
             method: Method::BrentDekker,
             job: None,
             progress: None,
+            snapshot: None,
+            recovery: String::new(),
             message: String::new(),
         }
     }
@@ -80,7 +86,10 @@ impl Drop for Connections {
 impl Connections {
     fn start(&mut self, workspace: &Path, resume: Option<i64>) -> Result<()> {
         let start = match resume {
-            Some(id) => Start::Resume(id),
+            Some(id) => Start::Resume(
+                id,
+                (!self.recovery.trim().is_empty()).then(|| workspace.join(self.recovery.trim())),
+            ),
             None => Start::New {
                 name: self.name.trim().to_owned(),
                 method: self.method,
@@ -95,15 +104,18 @@ impl Connections {
         let cancel = Arc::new(AtomicBool::new(false));
         let handler = cancel.clone();
         let (sender, progress) = mpsc::channel();
+        let (updates, telemetry) = mpsc::channel();
         let handle = thread::Builder::new()
             .name("ntk-solver".into())
-            .spawn(move || drive(profile, dir, start, handler, sender))?;
+            .spawn(move || drive(profile, dir, start, handler, sender, updates))?;
         self.progress = None;
+        self.snapshot = None;
         self.message.clear();
         self.job = Some(Job {
             cancel,
             handle,
             progress,
+            telemetry,
         });
         Ok(())
     }
@@ -112,6 +124,9 @@ impl Connections {
     }
     pub fn poll(&mut self, ctx: &egui::Context) -> Option<Result<i64>> {
         let job = self.job.as_ref()?;
+        for snapshot in job.telemetry.try_iter() {
+            self.snapshot = Some(snapshot);
+        }
         for p in job.progress.try_iter() {
             self.progress = Some(p);
         }
@@ -179,6 +194,11 @@ impl Connections {
                 launch = Some(None);
             }
             if let Some(id) = selected {
+                ui.label(t(
+                    "Каталог сохранения решателя (необязательно)",
+                    "Solver recovery directory (optional)",
+                ));
+                ui.text_edit_singleline(&mut self.recovery);
                 if ui
                     .button(format!(
                         "{} #{id}",
@@ -195,6 +215,12 @@ impl Connections {
                 self.message = format!("{e:#}");
             }
             ui.ctx().request_repaint();
+        }
+        if let Some(snapshot) = &self.snapshot {
+            ui.label(snapshot.summary());
+            if let Some(f) = snapshot.progress.as_ref().and_then(|p| p.fraction) {
+                ui.add(egui::ProgressBar::new(f as f32).show_percentage());
+            }
         }
         if let Some(job) = &self.job {
             ui.spinner();
@@ -224,11 +250,21 @@ fn drive(
     start: Start,
     cancel: Arc<AtomicBool>,
     sender: mpsc::Sender<Progress>,
+    telemetry: mpsc::Sender<Checkpoint>,
 ) -> Result<i64> {
     let mut solver = BatchSolver::open(&profile, &dir, cancel.clone())?;
+    solver.on_progress(move |p| {
+        let _ = telemetry.send(p.clone());
+    });
     let mut store = Store::open(dir.join("experiments/ntk.sqlite3"))?;
     let (mut row, mut state) = match start {
-        Start::Resume(id) => store.load(id)?,
+        Start::Resume(id, recovery) => {
+            let (row, mut state) = store.load(id)?;
+            if let Some(path) = recovery {
+                solver.recover_next(path, &state.ask()?.context("search already complete")?)?;
+            }
+            (row, state)
+        }
         Start::New {
             name,
             method,

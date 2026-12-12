@@ -15,6 +15,12 @@ A batch study uses arguments such as `-inputfile model.mph -outputfile solved.mp
 
 ## Direct Windows launch and diagnostics
 
+Version-one profiles, JSON evidence and table exports accept a UTF-8 BOM. Keep every argument as a separate JSON string. The profile folder resolves the model and dependency paths. Run `ntk-cli solver inspect --profile profile.json` before submitting work. For a strict export, configure `"export":{"dataset":"dset1","expressions":{"T":"maxop1(T)"}}` and have the driver export the matching evidence file. The launcher can check declared bindings before a run. Actual model tags, expressions and units require a provider or a check inside the model. An absent CSV leaves the expected path in `execution.json`.
+
+Choose `"mph":"retain"` to require a nonempty solved model, `"discard_after_success"` to remove it after validation, or `"suppress"` to request `-nosave`. Remove a manual `-nosave` before setting this policy. Explicit MPH and export policies enable `-batchlog comsol.log` unless the profile already supplies the flag. Keep the installation's Java security settings. Pass parameters through the launcher and approved model inputs. The supplied Model Method uses no environment variable lookup. Verify access to the intended export path under the site's default policy.
+
+The generic recovery protocol requires a provider that confirms a durable save and knows how to restore it. Direct COMSOL drivers reject generic recovery arguments. Use a documented procedure for the exact COMSOL build and validate the recovered field independently. [Execution protocol](RELIABLE_EXECUTION.md) · [Licensed checks](VALIDATION_EXTERNAL.md)
+
 NTK starts the executable directly and sets a per-evaluation working directory. It simplifies canonical drive or UNC paths when safely representable and prepends the executable directory to the child's PATH. This preserves the user's process environment. The audit file records the program, separate arguments, working directory and timeout.
 
 NTK 1.0 passed an extended-length canonical path to the vendor launcher. The companion-library error on a particular installation requires a local diagnosis. Run the following probe on the affected Windows machine. It tests all eight combinations of ordinary/extended path, run/binary working directory and inherited/prepended PATH using `-version`. Compare cases differing in one variable and then run the actual model.

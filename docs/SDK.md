@@ -55,3 +55,30 @@ The Rust `MeshAdapter` trait in `ntk-core` takes an `AdaptMesh` request and work
 ## Tabulated curves and candidate batches
 
 `Toolkit.approx(x, functions, **options)` returns `functions`, `x_unit` and `warnings` directly. Pass named arrays from a verified solver result in the common independent-coordinate order. The C equivalent is the ABI v1 study request with `kind: "curve_fit"`. Additional jobs include `recommend`, `fidelity_gp` and `adapt_line_mesh`. A downstream external-driver failure can return a specific code such as `license_error`, `non_converged` or `timeout`. The response schema lists the complete set. [Runnable example](APPROXIMATION.md) · [ABI response schema](../sdk/schema/response-v1.json)
+
+## Project analysis
+
+Use `Toolkit.project` for record management. Optional array conversions, pandas normalization, a SciPy spatial index, Matplotlib plotting and Jupyter display are described in the [project guide](PROJECTS.md).
+
+## Optional workflow in 2.0.0
+
+Use the [workflow study](WORKFLOW.md) through the existing `ntk_execute_v1` entry point with `version = 1` and `op = "study"`. The application version and protocol version evolve independently. The [request schema](../sdk/schema/request-v1.json) enumerates allowed kinds. Rust deserialization and domain checks enforce the fields of each study.
+
+In the extracted 2.0.0 directory run the following Python example.
+
+```python
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, "sdk/python")
+from ntk import Toolkit
+
+job = json.loads(Path("examples/studies/workflow.json").read_text())
+result = Toolkit().workflow(job, workspace="runs")
+if not result["accepted"]:
+    raise RuntimeError("Review numerical acceptance checks")
+print(result["evaluations"], result["confirmed_front"])
+```
+
+`Toolkit.workflow` returns the inner report. `Toolkit.study` still returns the complete envelope with `complete` and `report`. A top-level `profile` argument selects an installed adapter. Retain the report, study and input provenance when reproducing a run.

@@ -29,6 +29,25 @@ def verify(binary, output):
             assert (proc.returncode==0)==ok,(job,proc.stderr)
             return json.loads(proc.stdout)["report"] if ok else None
 
+        job=json.loads((ROOT/"examples/studies/adaptive-pareto.json").read_text())
+        result=study(job)
+        rows=result["observations"]
+        assert study(job)["rounds"]==result["rounds"]
+        assert len(rows)==len({r["point"]["x"] for r in rows})==job["budget"]["max_evaluations"]
+        assert result["confirmed_front"]==[r for r in rows if .25<=r["point"]["x"]<=1.75]
+        for i,r in enumerate(result["rounds"],job["initial"]):
+            assert r["trained_on"]==i and r["surrogate_evaluations"]==job["surrogate_evaluations"]
+            assert r["proposal"]["point"]==[rows[i]["point"]["x"]]
+            assert "predicted_front" in r
+        for key in ["target_accuracy","target_uncertainty","target_improvement"]:
+            early=study(dict(job,budget=dict(job["budget"],**{key:100.})))
+            assert early["stop"]==key and len(early["observations"])==job["initial"]
+        assert study(dict(job,min_distance=2))["stop"]=="no_distinct_candidate"
+        for key in ["max_wall_ms","max_memory_mib","max_concurrent_jobs"]:
+            study(dict(job,budget=dict(job["budget"],**{key:0})),ok=False)
+        for weights in [[0]*4,[1,1,-1,1]]:
+            study(dict(job,acquisition={"hybrid":dict(weights=weights,alpha=1,epsilon=1e-8)}),ok=False)
+
         fn=lambda x: math.sin(7*x)+.3*x
         for seed in [18,130]:
             rng=random.Random(seed)
@@ -42,6 +61,12 @@ def verify(binary, output):
                         dict(name="high",cost=12,samples=samples(high,fn))]
                 result=study(dict(kind="fidelity_gp",levels=levels,queries=[[x] for x in truth]))
                 if label=="constant": assert not result["levels"][1]["transfer"]
+                assert result["levels"][1]["shared_with_previous"]==2
+                assert result["next"]["variance_per_cost"]>0 and result["next"]["point"][0] in truth
+                both=[dict(level,physics_id="test") for level in levels]
+                assert study(dict(kind="fidelity_gp",levels=both,queries=[[0],[1]]))["next"] is None
+                both[0]["physics_id"]="different"
+                study(dict(kind="fidelity_gp",levels=both,queries=[[.5]]),ok=False)
                 assert all(x["prediction"]["std_dev"]>=0 for x in result["predictions"])
                 assert all(x["proposed_fidelity"] in ("low","middle","high") for x in result["predictions"])
                 base=study(dict(kind="ahgp",samples=levels[-1]["samples"],queries=[[x] for x in truth],
@@ -70,7 +95,7 @@ def verify(binary, output):
                     constraints=[dict(samples=samples([0,.25,.5,.75,1],lambda x:x),upper=.55)],
                     design="latin_hypercube",candidate_count=37,seed=7,trust_box=[[.1,.7]],batch=2,min_distance=.01)
         for acq in ("expected_improvement","probability_of_improvement","upper_confidence_bound",
-                    "lower_confidence_bound","max_variance","space_filling"):
+                    "lower_confidence_bound","max_variance","space_filling","local_error","curvature"):
             report=study(dict(common,acquisition=acq))
             assert all(.1<=p["point"][0]<=.7 and 0<=p["feasibility"]<=1 and math.isfinite(p["utility_per_cost"])
                        for p in report["proposals"])
@@ -93,6 +118,12 @@ def verify(binary, output):
         first=study(pareto); second=study(pareto)
         assert 0<second["replayed_receipts"]==first["unique_points"]<24 and first["front"]==second["front"]
         assert first["duplicate_proposals"]+first["unique_points"]==24
+        generation=workspace/"pareto/replay/generation.json"
+        saved=json.loads(generation.read_bytes())
+        assert saved["evaluations"]==saved["budget"]==24 and len(saved["population"])==8
+        generation.write_text(json.dumps(dict(saved,chacha12_word_position=0)))
+        study(pareto,ok=False)
+        generation.write_text(json.dumps(saved))
         study(dict(pareto,seed=19),ok=False)
         (workspace/"pareto/replay/0.json").write_text("{}")
         study(pareto,ok=False)

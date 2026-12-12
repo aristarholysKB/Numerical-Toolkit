@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod approx;
+mod cluster;
 mod reports;
 mod solver;
 mod study;
@@ -25,6 +26,13 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Dispatch independent jobs across authenticated or local workers.
+    Cluster {
+        #[command(subcommand)]
+        command: cluster::Action,
+    },
+    /// Show host topology, process limits and available computational backends.
+    Hardware,
     /// Fit tabulated functions and export predictions, formulas and plots.
     Approx(Box<approx::Options>),
     /// Optimize, sample, interpolate or estimate grid convergence from a JSON study.
@@ -311,8 +319,10 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     tracing::debug!("running NTK command");
     match cli.command {
+        Command::Cluster { command } => cluster::dispatch(command)?,
         Command::Approx(args) => approx::run(*args)?,
         Command::Study(args) => study::run(args)?,
+        Command::Hardware => print_json(&ntk_adapters::batch::hardware::inventory())?,
         Command::Solver { command } => solver::dispatch(*command)?,
         Command::Root(args) => {
             let report = solve_test(

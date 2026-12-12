@@ -124,6 +124,10 @@ impl GaussianProcess {
             "dense GP covariance and its factor exceed the 512 MiB workspace limit"
         );
         let k = DMatrix::from_fn(n, n, |i, j| {
+            // Cholesky reads only the lower triangle. Every supported covariance is symmetric.
+            if i < j {
+                return 0.;
+            }
             kernel.signal_variance
                 * shape.eval(&samples[i].point, &samples[j].point, &kernel.length_scales)
                 + if i == j { kernel.noise_variance } else { 0.0 }
@@ -269,10 +273,13 @@ impl GaussianProcess {
         );
         let k = self.cross(&s.point)?;
         let diag = self.cov(&s.point, &s.point) + self.kernel.noise_variance + self.jitter;
-        ensure!(
-            diag > k.dot(&self.factor.solve(&k)),
-            "singular covariance update"
-        );
+        let schur = diag - k.dot(&self.factor.solve(&k));
+        if !schur.is_finite() || schur <= diag.abs() * f64::EPSILON * n as f64 * 32. {
+            // Raising diagonal jitter changes every pivot. Refit instead of reusing a stale factor.
+            let mut rows = self.samples.clone();
+            rows.push(s);
+            return Self::fit_with(&rows, self.kernel.clone(), self.shape.clone(), self.trend);
+        }
         let column = k.insert_row(n, diag);
         let factor = self.factor.insert_column(n, column);
         let mut samples = self.samples.clone();
@@ -288,21 +295,47 @@ impl GaussianProcess {
     }
     /// Latent predictive variance includes uncertainty in the GLS trend.
     pub fn predict(&self, x: &[f64]) -> Result<Prediction> {
-        let k = self.cross(x)?;
+        let mut k = self.cross(x)?;
+        self.posterior(x, &mut k)
+    }
+
+    /// Ordered, bounded-workspace predictions with one covariance vector per batch.
+    pub fn predict_batch(&self, queries: &[Vec<f64>]) -> Result<Vec<Prediction>> {
+        let mut k = DVector::zeros(self.samples.len());
+        queries
+            .iter()
+            .map(|x| {
+                ensure!(
+                    x.len() == self.kernel.length_scales.len() && x.iter().all(|v| v.is_finite()),
+                    "invalid query or dimension"
+                );
+                for (entry, sample) in k.iter_mut().zip(&self.samples) {
+                    *entry = self.cov(x, &sample.point);
+                }
+                self.posterior(x, &mut k)
+            })
+            .collect()
+    }
+
+    fn posterior(&self, x: &[f64], k: &mut DVector<f64>) -> Result<Prediction> {
         let prior = self.cov(x, x);
-        let v = self.factor.solve(&k);
-        let explained = k.dot(&v);
         let (mu, trend) = if let Some(r) = &self.regression {
             let h = DVector::from_vec(self.trend.basis(x));
-            let delta = &h - r.weights.transpose() * &k;
+            let delta = &h - r.weights.tr_mul(k);
             (h.dot(&r.beta), delta.dot(&r.information.solve(&delta)))
         } else {
             (self.kernel.mean.unwrap(), 0.0)
         };
+        let mean = mu + k.dot(&self.alpha);
+        // kᵀ K⁻¹ k = ||L⁻¹ k||². Avoid the second triangular solve and reuse the buffer.
+        ensure!(
+            self.factor.l_dirty().solve_lower_triangular_mut(k),
+            "singular prediction factor"
+        );
+        let explained = k.norm_squared();
         let variance = prior - explained + trend;
         let tolerance =
             64.0 * self.samples.len() as f64 * f64::EPSILON * prior.max(explained.abs());
-        let mean = mu + k.dot(&self.alpha);
         ensure!(
             variance.is_finite() && variance >= -tolerance && mean.is_finite(),
             "ill-conditioned posterior"

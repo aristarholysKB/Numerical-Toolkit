@@ -1,5 +1,6 @@
 //! Three-level Richardson extrapolation and fine-grid convergence index.
 #![forbid(unsafe_code)]
+pub mod mesh;
 use anyhow::{ensure, Result};
 use serde::Serialize;
 #[derive(Clone, Debug, Serialize)]

@@ -1,5 +1,7 @@
 # Adaptive engine benchmarks
 
+For the 2.0.0 analytic functions, independent interval checks, sparse and ill-conditioned equations and prescribed engineering fields, see the [scientific benchmark suite](SCIENTIFIC_BENCHMARKS.md). The following results describe the earlier adaptive engine.
+
 The analytic suite uses the same training coordinates and independent test coordinates for every eligible method. It covers ten scalar functions (linear through oscillatory, noisy and multiscale), plus Rosenbrock, Branin, Hartmann 3, Ackley and Rastrigin. Training sizes are 3, 5, 10, 20, 50, 100, 500 and 1,000. Seeds 18 and 130 produce two designs per size. Each test set contains 49 off-grid coordinates. Multidimensional runs also reserve 24 calibration observations. The noisy scalar test scores the latent target. The separate interval ablation scores fresh noisy observations.
 
 NRMSE is RMSE divided by the range of the held-out truth. R² uses the held-out mean. CSV rows record absolute errors, coverage and mean width where available, model choice, corrections, training/calibration/test calls, wall time and process high-water RSS on Linux. An eligible scalar run times validation, selection and final fit together. Prediction time includes the 49 queries and two endpoint table values. Times are single-process wall measurements on a shared machine and include scheduling noise. No licensed solver calls were made. [All analytic runs](../benchmarks/adaptive-1.3/analytic.csv)

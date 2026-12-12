@@ -33,12 +33,18 @@ impl Limits {
         );
         Ok(())
     }
-    pub(super) fn acquire(&self, dir: &Path, cancel: &AtomicBool, limit: Duration) -> Result<File> {
+    pub(super) fn acquire(
+        &self,
+        dir: &Path,
+        cancel: &AtomicBool,
+        stop: &Path,
+        limit: Duration,
+    ) -> Result<File> {
         let dir = dir.join(&self.pool);
         fs::create_dir_all(&dir)?;
         let start = Instant::now();
         loop {
-            if cancel.load(Ordering::Relaxed) {
+            if cancel.load(Ordering::Relaxed) || stop.try_exists()? {
                 return Err(ExecutionFailure::new(
                     FailureCode::Cancelled,
                     "cancelled while waiting for a resource slot",

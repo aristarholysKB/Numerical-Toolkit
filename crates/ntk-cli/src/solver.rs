@@ -1,6 +1,7 @@
 use super::{converged, print_json, MethodArg, Tolerances};
 use anyhow::{ensure, Context, Result};
 use clap::{Args, Subcommand};
+use ntk_adapters::batch::monitor::Checkpoint;
 use ntk_adapters::batch::{BatchSolver, WireResult};
 use ntk_core::{
     ConvergenceInfo, EvaluationRequest, EvaluationResult, EvaluationStatus, Quantity, Solver,
@@ -25,9 +26,38 @@ pub struct ConnectionArgs {
     /// Run directories and SQLite cache location.
     #[arg(long, default_value = ".")]
     workspace: PathBuf,
+    /// Print in-flight telemetry to stderr while leaving stdout machine-readable.
+    #[arg(long)]
+    live: bool,
 }
 #[derive(Subcommand)]
 pub enum SolverCommand {
+    /// Read the atomic checkpoint in a run directory.
+    Status {
+        #[arg(long)]
+        run: PathBuf,
+        #[arg(long)]
+        follow: bool,
+    },
+    /// Request a cooperative stop, then let the supervising process enforce its deadline.
+    Stop {
+        #[arg(long)]
+        run: PathBuf,
+    },
+    /// Continue a verified field save using the configured provider.
+    Recover {
+        #[command(flatten)]
+        connection: ConnectionArgs,
+        #[arg(long)]
+        run: PathBuf,
+    },
+    /// Launch an interrupted evaluation from its original inputs without using the cache.
+    Restart {
+        #[command(flatten)]
+        connection: ConnectionArgs,
+        #[arg(long)]
+        run: PathBuf,
+    },
     /// Validate the profile and report its content identity without launching a process.
     Inspect(ConnectionArgs),
     /// Evaluate a JSON map of parameter names to numbers, in the profile's units.
@@ -69,6 +99,9 @@ pub enum SolverCommand {
     Resume {
         #[command(flatten)]
         connection: ConnectionArgs,
+        /// Resume the field of the exact pending evaluation before advancing the optimizer.
+        #[arg(long)]
+        recover_run: Option<PathBuf>,
         #[arg(long)]
         state: PathBuf,
         #[arg(long)]
@@ -94,7 +127,11 @@ pub enum SolverCommand {
     },
 }
 fn open(args: ConnectionArgs, cancel: &Arc<AtomicBool>) -> Result<BatchSolver> {
-    BatchSolver::open(&args.profile, &args.workspace, cancel.clone())
+    let mut solver = BatchSolver::open(&args.profile, &args.workspace, cancel.clone())?;
+    if args.live {
+        solver.on_progress(|p| eprintln!("{}", p.summary()));
+    }
+    Ok(solver)
 }
 fn run(
     mut solver: BatchSolver,
@@ -155,7 +192,7 @@ fn queue(solver: BatchSolver, jobs: &Path, path: &Path, cancel: &AtomicBool) -> 
             "queue checkpoint belongs to a different study or is invalid"
         );
         for (r, v) in requests.iter().zip(&s.completed) {
-            v.validate_for(r)?;
+            solver.verified(r, v)?;
             ensure!(
                 v.metadata.get("model_hash") == Some(&s.identity),
                 "queue identity mismatch"
@@ -283,6 +320,21 @@ pub fn dispatch(command: SolverCommand) -> Result<()> {
     let handler = cancel.clone();
     ctrlc::set_handler(move || handler.store(true, Ordering::Relaxed))?;
     match command {
+        SolverCommand::Status { run, follow } => loop {
+            let snapshot = Checkpoint::load(&run)?;
+            if !follow || !snapshot.state.active() || cancel.load(Ordering::Relaxed) {
+                break print_json(&snapshot);
+            }
+            eprintln!("{}", snapshot.summary());
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        },
+        SolverCommand::Stop { run } => Checkpoint::request_stop(&run),
+        SolverCommand::Recover { connection, run } => {
+            print_json(&open(connection, &cancel)?.retry(&run, true)?)
+        }
+        SolverCommand::Restart { connection, run } => {
+            print_json(&open(connection, &cancel)?.retry(&run, false)?)
+        }
         SolverCommand::Inspect(args) => {
             let s = open(args, &cancel)?;
             print_json(
@@ -334,17 +386,16 @@ pub fn dispatch(command: SolverCommand) -> Result<()> {
         }
         SolverCommand::Resume {
             connection,
+            recover_run,
             state,
             output,
         } => {
-            let experiment = ManualExperiment::load(&state)?;
-            run(
-                open(connection, &cancel)?,
-                experiment,
-                &state,
-                output,
-                &cancel,
-            )
+            let mut experiment = ManualExperiment::load(&state)?;
+            let mut solver = open(connection, &cancel)?;
+            if let Some(run) = recover_run {
+                solver.recover_next(run, &experiment.ask()?.context("search already complete")?)?;
+            }
+            run(solver, experiment, &state, output, &cancel)
         }
         SolverCommand::Queue {
             connection,

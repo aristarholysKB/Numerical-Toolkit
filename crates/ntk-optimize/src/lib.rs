@@ -1,5 +1,6 @@
 //! Derivative-free local optimization on finite, closed boxes.
 #![forbid(unsafe_code)]
+pub mod calibration;
 mod multivariate;
 mod simplex;
 use anyhow::{ensure, Result};

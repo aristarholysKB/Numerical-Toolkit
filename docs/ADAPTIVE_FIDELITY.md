@@ -41,4 +41,4 @@ An `ntk-line-v1` file contains strictly increasing `nodes` and one finite nonneg
 ./ntk-cli study --workspace examples/approx --job examples/studies/line-mesh.json
 ```
 
-Register the resulting file as a profile resource to bind a solver result to that mesh. The example is specific to a line with fixed geometry. Three-dimensional element quality, boundary labels, PlasmaMesh and learned mesh generators require dedicated providers. [Rust mesh contract](../crates/ntk-core/src/mesh.rs)
+Register the resulting file as a profile resource to bind a solver result to that mesh. The example is specific to a line with fixed geometry. Three-dimensional element quality, boundary labels, PlasmaMesh and learned mesh generators require dedicated providers. [Rust mesh contract](https://github.com/AristarhK/Numerical-Toolkit/blob/38ad1d4efb0002a9f030df4d27c2d21a61f4b845/crates/ntk-core/src/mesh.rs)
