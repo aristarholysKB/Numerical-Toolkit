@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 · Adaptive surrogate optimization · local development
+
+- Combine Latin sampling, AHGP, surrogate NSGA-II and solver confirmation. Record predicted and confirmed fronts separately and account for cold, cached and unsuccessful requests.
+- Rank by curvature, local error or an experimental hybrid. Exclude forbidden regions from operating-point proposals and brackets. [Example, benchmarks and limits](docs/ADAPTIVE_PARETO.md) · [Portable builds](docs/PORTABLE_BUILD.md)
+
 ## 1.4.1 · Hardware and numerical performance · local development
 
 - Inspect CPU, NUMA, affinity, SIMD and memory limits. Tune sequential and bounded parallel prediction for a particular workload.

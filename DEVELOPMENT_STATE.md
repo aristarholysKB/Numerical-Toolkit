@@ -39,3 +39,9 @@ Next: 1.4.2 couple inexpensive NSGA-II predictions to a verified cost-aware adap
 ## 1.4.2 · verified adaptive search
 
 The adaptive driver shares feasibility and dominance with NSGA-II. Candidates and observations use distinct collections. The operating-point journal omits empty exclusions to keep 1.3 checkpoints compatible. New debug CLI tests covered 7 cold and 7 cached checks, failed-call accounting and rejection of a false sign change across a forbidden domain. Run the package and release tests before advancing. [Benchmark](benchmarks/adaptive-1.4.2/schaffer.json)
+
+## 1.4.2 · local gates
+
+Linux x64 with Rust 1.94.0 passed formatting, strict Clippy, rustdoc, 104 debug and 104 release tests, release build, both feature checks, Linux Portable SHA and extraction, SDK, curves, supervision, drivers, engineering and adaptive regression tests, 12 analytic checks and 12 SciPy comparisons plus the numerical and advanced reference suites.
+
+In 64 Schaffer runs the median IGD was 0.23249 for the hybrid, 0.24695 for EI and 0.15371 for distance. The README now links versioned benchmark data. Limits include empirical single-objective stopping, sequential verification and estimated model memory. No releases or remote updates. Next: joint fidelity recommendations and uncertainty propagation in 1.5.0.

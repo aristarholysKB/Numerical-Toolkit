@@ -1,5 +1,7 @@
 # Numerical methods
 
+The [adaptive Pareto study](ADAPTIVE_PARETO.md) combines cross-validated surrogate predictions, constrained NSGA-II, cost-sensitive sampling and independent confirmation. The same guide describes root searches across disconnected domains.
+
 For physical acceptance, a user supplies like-unit terms with signed dimensionless coefficients. NTK computes their sum with Neumaier compensation and rejects nonfinite values, mismatched units and out-of-range results. An energy balance in watts can combine measured absorbed power, heat loss and storage rate. The user must supply the actual model quantities, their reference convention and an absolute tolerance. The supplied power setting is a separate control. [Physical rules and stopping](RELIABLE_EXECUTION.md)
 
 The curve selector withholds each interior node once, keeps both endpoints in training, and compares RMSE in physical response units. The optional error gate is evaluated on every selected column before export. [Approximation](APPROXIMATION.md)

@@ -118,3 +118,7 @@ Track licensed-solver acceptance separately from the local process contract. Pro
 | Sparse GP and inducing points | Bound uncertainty and error loss against exact GP at the same memory budget |
 | Recursive local cascades | Measure continuity, coverage and benefit over smooth two-expert blends |
 | Neural mesh providers | A maintained external exchange format, physical labels, quality metrics and independent three-dimensional tests |
+
+## 1.4.2 · local implementation
+
+Implemented the shared verification loop, separate fronts, constrained normalized hybrid, learned cost, admission checks, empirical target stops and sign isolation across invalid domains. Aggregate RSS enforcement and parallel verification remain open. [Evidence and budgets](ADAPTIVE_PARETO.md)

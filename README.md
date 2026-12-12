@@ -52,6 +52,22 @@ The archives include a native x64 library, C header, Python ctypes module, schem
 
 Save both files in the same folder. On Windows, run `Get-FileHash .\ntk-1.0.0-windows-x64.zip -Algorithm SHA256` in PowerShell and compare the result with the first value in the checksum file. Extract the ZIP and open `ntk.exe`. On Linux, run `sha256sum -c ntk-1.0.0-linux-x86_64.tar.gz.sha256` before extracting the archive.
 
+## Benchmarks by version
+
+Each row uses the workload and reference shown. Follow the version links for the data, including regressions. All solver timings below come from synthetic fixtures. The busbar comparison uses archived observations. The 1.4 series is local development.
+
+| Version | Workload | Reference | NTK result |
+|---|---|---|---|
+| [1.0.0](benchmarks/sdk-1.0/roots.md) | Quadratic root, absolute x tolerance 1e-10 | SciPy brentq, 9 evaluations | Brent–Dekker, 10 evaluations, absolute residual 4.44e-16 |
+| [1.1.0](benchmarks/surrogate-1.1/comparison.json) | Busbar 006, 5 training and 12 test points | Legacy RMSE 0.02617 | AHGP RMSE 0.06183 |
+| [1.2.0](benchmarks/engineering-1.2/acceptance.json) | Interrupted linear solver, two reusable endpoints | Exact root 10 | Root 10, one new call after recovery |
+| [1.3.0](docs/BENCHMARKS.md) | Five multidimensional functions, 20 training points, two seeds | 1.2 selector median NRMSE 0.10109 | Expanded selection 0.10278 |
+| [1.4.0](benchmarks/execution-1.4/heater.json) | Synthetic heater, 15 cold and 15 cached commands per version | 1.3.0 medians 51.77 / 35.26 ms | 55.76 / 38.93 ms, both versions within 1.14e-13 °C |
+| [1.4.1](docs/HARDWARE.md) | Dense GP, 512 training points and 512 queries, three seeds | 1.4.0 median 78.397 ms | 68.282 ms serial, 46.059 ms with saved tuning, max absolute change ≤ 2.82e-13 |
+| [1.4.2](docs/ADAPTIVE_PARETO.md) | Constrained Schaffer, ten evaluations, eight seeds | Median IGD 0.24695 for EI and 0.15371 for distance | Hybrid 0.23249, with median synthetic work 18.45 |
+
+The 1.4.0 and 1.4.1 timings include command startup on Linux x86-64, AMD EPYC 9V74, four permitted workers and Rust 1.94.0 release builds. The 1.4.1 comparison includes fitting and serialization. Smaller errors and IGD indicate closer agreement with the reference. [Reproduction guide](docs/REPRODUCIBILITY.md)
+
 ## Development
 
 ```sh
