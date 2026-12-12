@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 · Inverse problems and calibration · local development
+
+- Fit bounded parameters to incomplete, heteroscedastic time series. Compare Gauss–Newton and Levenberg–Marquardt, regularize and optionally sample a posterior.
+- Inspect identifiability, correlations and validation residuals. Search a small dimensional grammar and review the error–complexity frontier. [Guide and benchmarks](docs/CALIBRATION.md) · [Portable builds](docs/PORTABLE_BUILD.md)
+
 ## 1.5.0 · Multi-fidelity and uncertainty · local development
 
 - Choose an unsampled point and fidelity together. Check physics identities and count shared points between adjacent levels.

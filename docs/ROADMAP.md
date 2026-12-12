@@ -126,3 +126,7 @@ Implemented the shared verification loop, separate fronts, constrained normalize
 ## 1.5.0 · local implementation
 
 Implemented joint fidelity decisions, named physics compatibility, local sensitivity, paired Jansen bootstrap, aggregate interactions, distribution transforms, finite robust design and experimental degree-two PCE. Correlated inputs, joint posterior draws and guaranteed chance feasibility remain outside the estimators' scope. [Equations and examples](UNCERTAINTY.md)
+
+## 1.6.0 · local implementation
+
+Implemented bounded weighted time-series inversion, diagonal regularization, posterior sampling, identifiability and validation diagnostics, and optional scalar symbolic search. Real thermal-property calibration requires a reviewed profile and sufficiently informative experiments. [Worked examples](CALIBRATION.md)

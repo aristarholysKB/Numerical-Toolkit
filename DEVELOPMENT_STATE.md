@@ -59,3 +59,9 @@ At 256 points the median mean errors on x+y+xy were 0.02544 (Monte Carlo), 0.001
 ## 1.6.0 · weighted inversion and expression search
 
 Implemented normalized bounded Gauss–Newton and LM, diagonal Tikhonov penalties, data-only SVD rank, covariance diagnostics and optional Metropolis posterior samples. Time series use existing linear, PCHIP or cubic interpolation. The new scalar discovery study uses a bounded grammar with unit checks, leave-one-out scoring and a complexity frontier. The first builds exposed an ambiguous damping type and ownership of the shared study configuration. Both were fixed before testing. The 109 debug tests passed and the independent noisy cooling fits agreed with SciPy within 1e-5. Next: check release results, the test solver, kit and SDK.
+
+## 1.6.0 · local gates
+
+Linux x64 with Rust 1.94.0 passed formatting, strict Clippy, rustdoc, both feature checks, 109 debug and 109 release tests, release build, Linux Portable SHA and extraction, SDK, curves, process supervision, solver adapters, engineering, adaptive, uncertainty and calibration regressions, SciPy, numerical and advanced references. CLI and SDK matched exactly. The external fixture estimated x=4 and replayed all evaluations from the cache.
+
+Sixteen noisy fits differed from SciPy by at most 1.20e-7 per parameter. Time-grid interpolation dominated one held-out error even though training agreement was near machine precision. [Reproduction and limitations](docs/CALIBRATION.md). The user must verify real physical data and posterior mixing. Next: 1.7.0 controller and worker leases, local subprocess fault tests, resource scheduling and authenticated remote execution.

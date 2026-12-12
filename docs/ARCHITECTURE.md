@@ -55,3 +55,7 @@ Hardware discovery lives in the adapter layer. A Gaussian-process study checks i
 ## Uncertainty and fidelity
 
 The study dispatcher uses one ordered set of coordinates for external evaluations, AHGP fits and an analytical reference. The sensitivity crate owns distribution transforms, design estimators, paired bootstrap, empirical risks and orthogonal regression. It has no solver or Python dependency. The fidelity model chooses a level and point from typed observations. Solver identities and per-fidelity cache handling remain in the adapter. [Study contract](UNCERTAINTY.md)
+
+## Inverse models
+
+The optimizer consumes a typed parameter box and a callback returning standardized residuals. Study code owns time alignment, holdouts, solver bindings and accounting. The same least-squares engine works with a synthetic cooling law and an installed user evaluator. Symbolic discovery separately evaluates a restricted dictionary with dimensional checks. [Inputs and diagnostics](CALIBRATION.md)

@@ -1,5 +1,7 @@
 # Numerical methods
 
+The [inverse problem guide](CALIBRATION.md) covers weighted residuals, bounded updates, Tikhonov priors, posterior sampling, Jacobian diagnostics, expression dimensions and leave-one-out scoring.
+
 The [uncertainty guide](UNCERTAINTY.md) gives input transforms, normalized derivatives, interaction estimates, resampling assumptions, robust objectives, polynomial basis order and the multilevel recommendation rule.
 
 The [adaptive Pareto study](ADAPTIVE_PARETO.md) combines cross-validated surrogate predictions, constrained NSGA-II, cost-sensitive sampling and independent confirmation. The same guide describes root searches across disconnected domains.
