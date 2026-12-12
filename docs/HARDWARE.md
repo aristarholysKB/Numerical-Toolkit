@@ -17,3 +17,15 @@ The tuner samples up to 512 ordered queries, times three repetitions per worker/
 For a fixed covariance `K = L Lᵀ`, form only the lower triangle. The variance term `kᵀ K⁻¹ k` equals the squared norm of the forward solve `L⁻¹ k`. The unknown-trend correction is still included. A factor update checks the new Schur complement. If it is small relative to floating-point resolution, the algorithm refits with bounded jitter. For a well-resolved append with fixed trend dimension and hyperparameters the work is quadratic. A refit costs cubic work. New hyperparameters always require a separate fit. [GP definitions](SURROGATES_1.1.md)
 
 The performance experiment covers CPU f64. There is no claim about GPU, BLAS, mixed precision, AVX-specific code or sparse matrices. The workload is dense and profiling has to justify additional backends. Run `python3 scripts/benchmark-prediction.py PATH_TO_1_4_0_CLI PATH_TO_CURRENT_CLI` to compare startup, fitting, prediction and serialization at matched sample counts. [Validation](VALIDATION_EXTERNAL.md)
+
+## Matched Linux results
+
+AMD EPYC 9V74, four permitted workers, f64, Rust 1.94.0 release, two coordinates, 512 queries, seeds 17, 91 and 513. Each cell is the median across seeds of three process wall-time measurements per seed in milliseconds, in randomized method order. The tuned numbers use a saved policy. First-use costs are recorded separately.
+
+| Training points | 1.4.0 | 1.4.1 serial | 1.4.1 tuned | Maximum absolute change in mean or standard deviation |
+|---:|---:|---:|---:|---:|
+| 32 | 3.927 | 3.280 | 3.738 | 6.33e-15 |
+| 128 | 11.341 | 7.826 | 6.356 | 7.29e-14 |
+| 512 | 78.397 | 68.282 | 46.059 | 2.82e-13 |
+
+The 32-point paired timing interval crosses zero. The three seeds give coarse resampling intervals. No isolated kernel speedup can be inferred from these full-command measurements. [Raw runs and paired bootstrap intervals](../benchmarks/hardware-1.4.1/prediction.json)

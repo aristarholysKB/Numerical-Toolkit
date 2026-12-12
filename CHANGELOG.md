@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 · Hardware and numerical performance · local development
+
+- Inspect CPU, NUMA, affinity, SIMD and memory limits. Tune sequential and bounded parallel prediction for a particular workload.
+- Form only the lower covariance triangle, reuse the query vector, evaluate posterior variance with one triangular solve and refit on unstable append. [Measurements and limits](docs/HARDWARE.md)
+
 ## 1.4.0 · Reliable FEM execution · local development
 
 - Inspect live runs, stop cooperatively and distinguish an optimizer resume, provider-confirmed save, fresh restart and verified cache hit. Monitor attempt budgets, solver progress and saved time separately.

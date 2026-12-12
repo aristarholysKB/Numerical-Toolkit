@@ -29,3 +29,9 @@ The local changes are unreleased. Provider-confirmed recovery is tested with a s
 Added `ntk-cli hardware` and a prediction policy for the Gaussian-process study. This host exposes five logical CPUs and a four-CPU cgroup quota. No accelerator was used. A warm tuning record selects a per-workload Rayon or sequential plan under the process cap. Nested Rayon calls run serially.
 
 The symmetric covariance fill, one triangular solve and per-block scratch vector preserve the GLS mean correction. A near-degenerate Schur complement now triggers a bounded-jitter refit. The new near-duplicate test matched a full refit. The first paired comparison at 32, 128 and 512 training points found maximum prediction deviations under 3e-13, with substantial variability in timing under build load. Next: repeat in isolation and record all version gates.
+
+## 1.4.1 · local gates
+
+Linux x64, Rust 1.94.0. Formatting, strict Clippy, rustdoc, all/default-disabled feature checks, 104 debug and 104 release tests, release build, Linux portable extraction, manifest, SDK and all 1.4.0 process and reference scripts passed. The tuning example ran and reused its hardware-specific plan. Actual Windows topology, GPU counters and licensed profiles remain external. [Benchmark and limitations](docs/HARDWARE.md)
+
+Next: 1.4.2 couple inexpensive NSGA-II predictions to a verified cost-aware adaptive loop and test physical front separation.

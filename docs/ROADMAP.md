@@ -38,6 +38,10 @@ Statuses describe the audited baseline. [Development state](../DEVELOPMENT_STATE
 
 Implemented the shared run journal, explicit field recovery protocol, cooperative stop, CLI and desktop monitor, physical rules, topology gates, export evidence, deterministic optimizer checkpoints and curve export thresholds. Windows, resource telemetry for proprietary providers and native vendor semantics require external validation. [Protocol](RELIABLE_EXECUTION.md) · [Test record](../DEVELOPMENT_STATE.md)
 
+## 1.4.1 · local implementation
+
+CPU discovery and bounded prediction tuning, lower-triangular covariance construction, incremental-pivot fallback and batched prediction passed the Linux gates. Optional device acceleration remains subject to accuracy and speed evidence. [Profile and measurements](HARDWARE.md)
+
 ## Historical releases
 
 ## 0.1 — Numerical Foundation
