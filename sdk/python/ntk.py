@@ -76,6 +76,13 @@ class Toolkit:
         return self.execute({"version": 1, "op": "root_tell", "state": state,
                              "x": x, "value": value})
 
+    def workflow(self, config, *, workspace=None, profile=None):
+        """Execute a unified experiment. Check report['accepted'] before using results."""
+        job = dict(config)
+        if job.setdefault("kind", "workflow") != "workflow":
+            raise ValueError("expected a workflow")
+        return self.study(job, workspace=workspace, profile=profile)["report"]["report"]
+
     def project(self, name, action, *, workspace, profile=None, **options):
         """Run, list, compare, update, export or import a native project record."""
         job = dict(kind="project", project=name, action=dict(kind=action, **options))

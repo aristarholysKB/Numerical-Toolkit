@@ -8,6 +8,7 @@ Open **Numerical studies** and select **Operating point**, **Tungsten: compare s
 ./ntk-cli approx examples/approx/rates.csv --all --at 15.5 --plot --plot-file rates.html
 ./ntk-cli study --job examples/studies/tungsten-compare.json --workspace comparison
 ./ntk-cli study --job examples/studies/nsga2.json
+./ntk-cli study --job examples/studies/workflow.json
 ./ntk-cli study --job examples/studies/operating-point.json --profile adapters/generic/profile.json --workspace heater
 ```
 

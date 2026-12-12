@@ -1,10 +1,12 @@
-# Numerical Toolkit 1.3 · Adaptive Numerical Engine
+# Numerical Toolkit
 
 Numerical Toolkit (NTK) is a portable Rust application for engineering parameter studies. It searches for measured operating points, compares surrogate models and optimizes competing objectives. The desktop app, CLI and C/Python SDK share the same study engine. A solver profile connects an installed engineering program to NTK. The bundled analytical heater works offline.
 
 **Download 1.3.0.** Extract the archive into a writable directory. On Windows, double-click `ntk.exe`. On Linux, run `./ntk` in a graphical session. The desktop uses OpenGL. The portable kit includes the command-line application and runs without installing Rust or Python. [Windows x64 ZIP](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.3.0/ntk-1.3.0-windows-x64.zip) · [Linux x64 TAR.GZ](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.3.0/ntk-1.3.0-linux-x64.tar.gz) · [SHA-256 checksums](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.3.0/SHA256SUMS)
 
 Earlier portable kits remain available. [1.2.0 release](https://github.com/AristarhK/Numerical-Toolkit/releases/tag/v1.2.0) · [1.0.0 release](https://github.com/AristarhK/Numerical-Toolkit/releases/tag/v1.0.0)
+
+**Development build 2.0.0.** The [unified workflow](docs/WORKFLOW.md) can screen parameters, fit response models, optimize, propagate uncertainty and verify proposed designs. Run `ntk-cli study --job examples/studies/workflow.json` from the 2.0.0 kit or select **Unified workflow** on the desktop. [Benchmark results by version](#benchmarks-by-version)
 
 For source builds, see the [development state](DEVELOPMENT_STATE.md), [supervised batch guide](docs/RELIABLE_EXECUTION.md) and [validation checklist](docs/VALIDATION_EXTERNAL.md).
 
@@ -70,6 +72,7 @@ Each row uses the workload and reference shown. Follow the version links for the
 | [1.7.0](docs/CLUSTER.md) | Four synthetic jobs with 200 ms delay, five paired Linux runs, same EPYC host as 1.4.1 | One local worker 1.935 s median | Two local workers 0.975 s median, zero output error. Includes startup and simulated waiting |
 | [1.8.0](docs/MESH_CONTROL.md) | Twelve manufactured Poisson fields, 13 nodal degrees of freedom | Median L² error 0.02159 on a uniform grid | 0.02464 with residual marking and 0.01957 with an independent five-neighbor score. Intervals overlap |
 | [1.9.0](docs/PROJECTS.md) | Five Poisson levels through CLI and Python SDK, followed by project import | 1.8.0 selected integral 0.636491938067939 | Zero numerical difference. Six reports and the SVG reproduced byte for byte |
+| [2.0.0](benchmarks/workflow-2.0/results.json) | Constrained Schaffer, NSGA-II, 48 evaluations per seed | 1.9.0, population 32, eight seeds | Identical ordered Pareto fronts in all eight runs. Median IGD 0.05726, bootstrap 95% interval 0.05384–0.06415 |
 
 The 1.4.0 and 1.4.1 timings include command startup on Linux x86-64, AMD EPYC 9V74, four permitted workers and Rust 1.94.0 release builds. The 1.4.1 comparison includes fitting and serialization. Smaller errors and IGD indicate closer agreement with the reference. [Reproduction guide](docs/REPRODUCIBILITY.md)
 

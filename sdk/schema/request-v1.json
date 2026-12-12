@@ -40,6 +40,7 @@
                 "refine_mesh",
                 "discover",
                 "project",
+                "workflow",
                 "optimize",
                 "uniform",
                 "adaptive",

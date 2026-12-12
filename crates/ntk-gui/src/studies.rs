@@ -31,6 +31,7 @@ const PEAK: Option<&str> = Some("adapters/generic/peak/profile.json");
 const LOADS: Option<&str> = Some("adapters/generic/two-loads/profile.json");
 const PRESETS: &[Preset] = &[
     preset!("Интерполяция", "Interpolation", "interpolate", None),
+    preset!("Единый расчёт", "Unified workflow", "workflow", None),
     preset!(
         "Рабочая точка",
         "Operating point",

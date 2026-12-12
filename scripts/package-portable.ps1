@@ -63,7 +63,7 @@ try {
     foreach ($File in @('README.md','CHANGELOG.md','DEVELOPMENT_STATE.md')) {
         Copy-Item -LiteralPath (Join-Path $RepoDir $File) -Destination $Package
     }
-    foreach ($Dataset in @('sdk-1.0','execution-1.4','hardware-1.4.1','adaptive-1.4.2','uncertainty-1.5','calibration-1.6','cluster-1.7','mesh-1.8','workflow-1.9')) {
+    foreach ($Dataset in @('sdk-1.0','execution-1.4','hardware-1.4.1','adaptive-1.4.2','uncertainty-1.5','calibration-1.6','cluster-1.7','mesh-1.8','workflow-1.9','workflow-2.0')) {
         Copy-Item -Recurse -LiteralPath (Join-Path $RepoDir "benchmarks/$Dataset") -Destination (Join-Path $Package 'benchmarks')
     }
     Copy-Item -Recurse -LiteralPath (Join-Path $RepoDir 'benchmarks/adaptive-1.3') -Destination (Join-Path $Package 'benchmarks')

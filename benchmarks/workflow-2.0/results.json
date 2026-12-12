@@ -1,0 +1,73 @@
+{
+  "version": "2.0.0",
+  "baseline": "1.9.0",
+  "case": "Constrained Schaffer, direct NSGA-II, population 32, 48 evaluations",
+  "runs": [
+    {
+      "seed": 17,
+      "feasible_front": 32,
+      "igd": 0.07737422921071005,
+      "identical_front": true
+    },
+    {
+      "seed": 91,
+      "feasible_front": 32,
+      "igd": 0.06414683753072406,
+      "identical_front": true
+    },
+    {
+      "seed": 130,
+      "feasible_front": 32,
+      "igd": 0.05667835836164321,
+      "identical_front": true
+    },
+    {
+      "seed": 513,
+      "feasible_front": 32,
+      "igd": 0.057837430632522197,
+      "identical_front": true
+    },
+    {
+      "seed": 610,
+      "feasible_front": 32,
+      "igd": 0.050703403051152465,
+      "identical_front": true
+    },
+    {
+      "seed": 811,
+      "feasible_front": 32,
+      "igd": 0.05973678989034343,
+      "identical_front": true
+    },
+    {
+      "seed": 934,
+      "feasible_front": 32,
+      "igd": 0.053837666618340496,
+      "identical_front": true
+    },
+    {
+      "seed": 1337,
+      "feasible_front": 32,
+      "igd": 0.05435576978803232,
+      "identical_front": true
+    }
+  ],
+  "igd": {
+    "median": 0.0572578944970827,
+    "minimum": 0.050703403051152465,
+    "maximum": 0.07737422921071005,
+    "bootstrap_median_95": [
+      0.053837666618340496,
+      0.06414683753072406
+    ]
+  },
+  "full_workflow": {
+    "seed": 610,
+    "evaluations": 16,
+    "predicted_search_queries": 48,
+    "validation_points": 2,
+    "max_abs_error": 0.0003587584391633314,
+    "exact_cli_sdk_match": true,
+    "heater_cache_hits": 2
+  }
+}
