@@ -51,3 +51,7 @@ The default workspace build produces the headless CLI and SDK. Build `-p ntk-gui
 ## Prediction scheduling
 
 Hardware discovery lives in the adapter layer. A Gaussian-process study checks its workspace estimate, fits one immutable model, and either selects a bounded CPU plan from a representative query panel or uses explicit worker and block counts. Study-level pools preserve input order. The numerical crate remains usable without the scheduler. [Hardware and tuning](HARDWARE.md)
+
+## Uncertainty and fidelity
+
+The study dispatcher uses one ordered set of coordinates for external evaluations, AHGP fits and an analytical reference. The sensitivity crate owns distribution transforms, design estimators, paired bootstrap, empirical risks and orthogonal regression. It has no solver or Python dependency. The fidelity model chooses a level and point from typed observations. Solver identities and per-fidelity cache handling remain in the adapter. [Study contract](UNCERTAINTY.md)

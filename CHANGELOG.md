@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 · Multi-fidelity and uncertainty · local development
+
+- Choose an unsampled point and fidelity together. Check physics identities and count shared points between adjacent levels.
+- Propagate independent distributions, compare empirical risk and chance constraints, estimate interactions and local sensitivities, and fit low-dimensional polynomial chaos expansions. [Guide and limitations](docs/UNCERTAINTY.md) · [Portable builds](docs/PORTABLE_BUILD.md)
+
 ## 1.4.2 · Adaptive surrogate optimization · local development
 
 - Combine Latin sampling, AHGP, surrogate NSGA-II and solver confirmation. Record predicted and confirmed fronts separately and account for cold, cached and unsuccessful requests.

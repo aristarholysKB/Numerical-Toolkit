@@ -49,3 +49,9 @@ In 64 Schaffer runs the median IGD was 0.23249 for the hybrid, 0.24695 for EI an
 ## 1.5.0 · response propagation and screening
 
 Added a joint fidelity recommendation with compatibility checks. Reused the AHGP fit, external profile, Jansen estimator, randomized designs, Joe–Kuo sequence and Morris trajectories. The sensitivity crate owns independent transforms, empirical risk, Legendre regression, local gradients and paired bootstrap. Six sensitivity tests and the 107-test debug suite passed. Verified direct analytical and surrogate studies against exact moments, gradients and independent statistics. [Raw runs](benchmarks/uncertainty-1.5/results.json). Next: finish release, SDK, controlled process and package checks.
+
+## 1.5.0 · local gates
+
+Linux x64 with Rust 1.94.0 passed formatting, strict Clippy, rustdoc, both feature checks, 107 debug and 107 release tests, release build, Linux Portable SHA and extraction, SDK, curves, process supervision, solver adapters, engineering, adaptive and uncertainty regressions, SciPy, numerical and advanced references. CLI and SDK results matched exactly in the comparison panel. Local README and documentation links resolved.
+
+At 256 points the median mean errors on x+y+xy were 0.02544 (Monte Carlo), 0.001385 (Latin hypercube) and 3.815e-6 (single Sobol design). The empirical intervals and chance constraints have limited coverage. External solver validation is still required. Next: 1.6.0 weighted bounded time-series inversion using the existing interpolation layer, including rank-deficiency diagnostics.

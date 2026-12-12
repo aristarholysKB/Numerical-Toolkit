@@ -122,3 +122,7 @@ Track licensed-solver acceptance separately from the local process contract. Pro
 ## 1.4.2 · local implementation
 
 Implemented the shared verification loop, separate fronts, constrained normalized hybrid, learned cost, admission checks, empirical target stops and sign isolation across invalid domains. Aggregate RSS enforcement and parallel verification remain open. [Evidence and budgets](ADAPTIVE_PARETO.md)
+
+## 1.5.0 · local implementation
+
+Implemented joint fidelity decisions, named physics compatibility, local sensitivity, paired Jansen bootstrap, aggregate interactions, distribution transforms, finite robust design and experimental degree-two PCE. Correlated inputs, joint posterior draws and guaranteed chance feasibility remain outside the estimators' scope. [Equations and examples](UNCERTAINTY.md)

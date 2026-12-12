@@ -54,7 +54,7 @@ Save both files in the same folder. On Windows, run `Get-FileHash .\ntk-1.0.0-wi
 
 ## Benchmarks by version
 
-Each row uses the workload and reference shown. Follow the version links for the data, including regressions. All solver timings below come from synthetic fixtures. The busbar comparison uses archived observations. The 1.4 series is local development.
+Each row uses the workload and reference shown. Follow the version links for the data, including regressions. All solver timings below come from synthetic fixtures. The busbar comparison uses archived observations. Versions from 1.4.0 onward are local development.
 
 | Version | Workload | Reference | NTK result |
 |---|---|---|---|
@@ -65,6 +65,7 @@ Each row uses the workload and reference shown. Follow the version links for the
 | [1.4.0](benchmarks/execution-1.4/heater.json) | Synthetic heater, 15 cold and 15 cached commands per version | 1.3.0 medians 51.77 / 35.26 ms | 55.76 / 38.93 ms, both versions within 1.14e-13 °C |
 | [1.4.1](docs/HARDWARE.md) | Dense GP, 512 training points and 512 queries, three seeds | 1.4.0 median 78.397 ms | 68.282 ms serial, 46.059 ms with saved tuning, max absolute change ≤ 2.82e-13 |
 | [1.4.2](docs/ADAPTIVE_PARETO.md) | Constrained Schaffer, ten evaluations, eight seeds | Median IGD 0.24695 for EI and 0.15371 for distance | Hybrid 0.23249, with median synthetic work 18.45 |
+| [1.5.0](docs/UNCERTAINTY.md) | Mean of x + y + xy, 256 points, independent unit uniforms | Monte Carlo median absolute error 0.02544 over eight seeds | Latin hypercube 0.001385 over eight seeds, deterministic Sobol 0.000003815 |
 
 The 1.4.0 and 1.4.1 timings include command startup on Linux x86-64, AMD EPYC 9V74, four permitted workers and Rust 1.94.0 release builds. The 1.4.1 comparison includes fitting and serialization. Smaller errors and IGD indicate closer agreement with the reference. [Reproduction guide](docs/REPRODUCIBILITY.md)
 
