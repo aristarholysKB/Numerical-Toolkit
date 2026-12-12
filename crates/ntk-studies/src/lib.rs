@@ -8,6 +8,7 @@ mod operating;
 mod pareto;
 mod prediction;
 mod surrogate;
+mod uncertainty;
 use anyhow::{ensure, Context, Result};
 use ntk_adapters::batch::BatchSolver;
 use ntk_core::Solver;
@@ -28,6 +29,7 @@ use std::{
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Study {
+    Uncertainty(Box<uncertainty::Job>),
     AdaptivePareto(Box<adaptive_pareto::Job>),
     OperatingPoint(Box<operating::Job>),
     Compare1d(Box<comparison::Job>),
@@ -282,6 +284,7 @@ fn run(
     progress: &dyn Fn(&str),
 ) -> Result<(Value, bool)> {
     let quantity = match &job {
+        Study::Uncertainty(spec) => return spec.run(workspace, profile, cancel),
         Study::AdaptivePareto(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::OperatingPoint(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::AdaptLineMesh { request } => {

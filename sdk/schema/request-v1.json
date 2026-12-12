@@ -34,6 +34,7 @@
                 "adapt_line_mesh",
                 "nsga2",
                 "adaptive_pareto",
+                "uncertainty",
                 "optimize",
                 "uniform",
                 "adaptive",

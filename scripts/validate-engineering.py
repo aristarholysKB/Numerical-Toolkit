@@ -137,6 +137,10 @@ def test_recovery(binary, work):
     split=run(binary,gap,work,profile,codes=(1,))
     assert not split["intervals"] and split["next"]["method"].startswith("gp_")
     assert 3<split["next"]["x"]<18 and not 8<=split["next"]["x"]<=12
+    local={"kind":"uncertainty","model":{"kind":"external","quantity":"y"},"max_evaluations":3,
+           "analysis":{"kind":"local","bounds":{"x":[1,20]},"center":{"x":4},"step":.05}}
+    response=run(binary,local,work,profile)
+    assert response["solver_calls"]==3 and math.isclose(response["gradients"][0]["normalized"],8/11)
     (work/"pareto").touch()
     cfg.update(cache=True, outputs={"y":"degC","z":"K"})
     write(profile,cfg)

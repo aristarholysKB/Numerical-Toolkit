@@ -45,3 +45,7 @@ The adaptive driver shares feasibility and dominance with NSGA-II. Candidates an
 Linux x64 with Rust 1.94.0 passed formatting, strict Clippy, rustdoc, 104 debug and 104 release tests, release build, both feature checks, Linux Portable SHA and extraction, SDK, curves, supervision, drivers, engineering and adaptive regression tests, 12 analytic checks and 12 SciPy comparisons plus the numerical and advanced reference suites.
 
 In 64 Schaffer runs the median IGD was 0.23249 for the hybrid, 0.24695 for EI and 0.15371 for distance. The README now links versioned benchmark data. Limits include empirical single-objective stopping, sequential verification and estimated model memory. No releases or remote updates. Next: joint fidelity recommendations and uncertainty propagation in 1.5.0.
+
+## 1.5.0 · response propagation and screening
+
+Added a joint fidelity recommendation with compatibility checks. Reused the AHGP fit, external profile, Jansen estimator, randomized designs, Joe–Kuo sequence and Morris trajectories. The sensitivity crate owns independent transforms, empirical risk, Legendre regression, local gradients and paired bootstrap. Six sensitivity tests and the 107-test debug suite passed. Verified direct analytical and surrogate studies against exact moments, gradients and independent statistics. [Raw runs](benchmarks/uncertainty-1.5/results.json). Next: finish release, SDK, controlled process and package checks.
