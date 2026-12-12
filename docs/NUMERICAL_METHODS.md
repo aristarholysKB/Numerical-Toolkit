@@ -1,5 +1,7 @@
 # Numerical methods
 
+The [mesh control guide](MESH_CONTROL.md) describes the Poisson reference, GCI applicability, local norms, degree budgets and matched indicator comparison.
+
 The [inverse problem guide](CALIBRATION.md) covers weighted residuals, bounded updates, Tikhonov priors, posterior sampling, Jacobian diagnostics, expression dimensions and leave-one-out scoring.
 
 The [uncertainty guide](UNCERTAINTY.md) gives input transforms, normalized derivatives, interaction estimates, resampling assumptions, robust objectives, polynomial basis order and the multilevel recommendation rule.

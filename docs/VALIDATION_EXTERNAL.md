@@ -15,3 +15,9 @@ Record the executable and model digests, product build, OS, profile, license con
 - [ ] Exercise a real network interruption and loss of the controller. Confirm that completed artifacts are reused, unfinished work is rerun and no duplicate commercial license remains checked out.
 - [ ] Load a reviewed core image in rootless Podman. Check its runtime CPU, memory and networking limits and compare the numerical output to a native worker.
 - [ ] Verify actual GPU identifiers, VRAM and license availability on each production host. Validate the resource descriptions used by the scheduler against measured capacity.
+
+## FEM grids
+
+- [ ] Verify actual element orders, mesh counts, characteristic spacings, goal weights and quality against the requested mesh on each licensed solver.
+- [ ] Compare the selected solution against an independent finer reference. Check nonmonotone response, stress singularities and time-error contamination.
+- [ ] Establish provider support for conforming higher-dimensional splits, order elevation and any learned mesh relocation before applying them to engineering cases.

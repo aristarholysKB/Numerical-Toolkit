@@ -63,3 +63,7 @@ The optimizer consumes a typed parameter box and a callback returning standardiz
 ## Controller and workers
 
 The CLI controller holds the registry lock. The scheduler consumes immutable tasks, resource offers and global license counts. A transport owns one attempt and relays heartbeats and a verified JSON result through private pipes or OpenSSH. Workers invoke the shared numerical dispatcher or a preinstalled solver profile in private directories. [Deployment and failure semantics](CLUSTER.md)
+
+## Mesh control
+
+The convergence crate implements the mathematical estimators, marking strategy, capabilities and score-provider trait. A study supplies recorded levels, a tridiagonal Poisson fixture or reviewed external controls. Explicit parent elements and orders pass to the next solve. The original file-based line adapter remains compatible. [Assumptions](MESH_CONTROL.md)

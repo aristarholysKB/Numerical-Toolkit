@@ -134,3 +134,7 @@ Implemented bounded weighted time-series inversion, diagonal regularization, pos
 ## 1.7.0 · local implementation
 
 Implemented asynchronous slots, priority and cost scheduling, license reservations, leases, retry, deduplication, checkpointed results, SSH and Podman launch modes. Local process interruption and SSH loopback are exercised. Host-wide enforcement, actual Podman, other physical hosts, Windows and licensed software require external checks. [Worker protocol](CLUSTER.md)
+
+## 1.8.0 · local implementation
+
+Implemented grid studies, reliability checks, cost and degree selection, budgeted scalar hp adaptation, residual, dual-weighted and learned scores. The experimental interface accepts independent predictions. Multidimensional conformity, real adjoints and commercial solver-specific remeshing require further validation. [Review and benchmark](MESH_CONTROL.md)

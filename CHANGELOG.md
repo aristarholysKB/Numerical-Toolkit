@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 · FEM error control and mesh adaptivity · local development
+
+- Assess overlapping grid triples and select by cost or degrees of freedom after the GCI checks. Run a manufactured 1D Poisson problem, recorded grids or an installed solver.
+- Refine a scalar line mesh under h, p and hp capability limits. Compare residual, goal-weighted and learned indicators. [Methods, references and limitations](docs/MESH_CONTROL.md) · [Portable builds](docs/PORTABLE_BUILD.md)
+
 ## 1.7.0 · Distributed computing · local development
 
 - Dispatch independent studies or registered solver jobs across local, SSH or Podman workers. Schedule against resource descriptions and license counts.
