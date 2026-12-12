@@ -85,6 +85,7 @@ pub struct BatchSolver {
     cancel: Arc<AtomicBool>,
     listener: Option<Listener>,
     recovery: Option<PathBuf>,
+    deadline: Option<Instant>,
 }
 impl BatchSolver {
     pub fn open(path: &Path, workspace: &Path, cancel: Arc<AtomicBool>) -> Result<Self> {
@@ -142,7 +143,12 @@ impl BatchSolver {
             cancel,
             listener: None,
             recovery: None,
+            deadline: None,
         })
+    }
+    /// Cap remaining wall time without altering request identity or cache compatibility.
+    pub fn set_deadline(&mut self, deadline: Option<Instant>) {
+        self.deadline = deadline;
     }
     pub fn on_progress(&mut self, f: impl Fn(&Checkpoint) + Send + Sync + 'static) {
         self.listener = Some(Box::new(f));

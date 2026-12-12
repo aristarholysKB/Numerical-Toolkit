@@ -251,6 +251,9 @@ impl<'a> Monitor<'a> {
         let budget = control
             .wall_budget_ms
             .map_or(limit, |b| limit.min(b.saturating_sub(previous_ms)));
+        let budget = solver.deadline.map_or(budget, |end| {
+            budget.min(end.saturating_duration_since(Instant::now()).as_millis() as u64)
+        });
         ensure!(budget > 0, "experiment wall budget exhausted");
         let run = run_id(dir).to_owned();
         let checkpoint = Checkpoint {

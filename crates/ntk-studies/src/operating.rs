@@ -15,6 +15,8 @@ pub(super) struct Job {
     input_unit: String,
     output_unit: String,
     bounds: [f64; 2],
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    excluded: Vec<[f64; 2]>,
     target: f64,
     tolerance: f64,
     x_tolerance: f64,
@@ -94,9 +96,10 @@ impl Journal {
         Ok(atomic_write(&self.path, &serde_json::to_vec_pretty(s)?)?)
     }
 }
-fn intervals(rows: &[Observation], target: f64) -> Vec<[f64; 2]> {
+fn intervals(rows: &[Observation], target: f64, gaps: &[[f64; 2]]) -> Vec<[f64; 2]> {
     rows.windows(2)
         .filter(|p| (p[0].value < target) != (p[1].value < target))
+        .filter(|p| !gaps.iter().any(|[lo, hi]| p[0].x <= *hi && *lo <= p[1].x))
         .map(|p| [p[0].x, p[1].x])
         .collect()
 }
@@ -120,7 +123,27 @@ fn insert(rows: &mut Vec<Observation>, point: Observation) -> Result<()> {
 }
 impl Job {
     fn contains(&self, x: f64) -> bool {
-        x >= self.bounds[0] && x <= self.bounds[1]
+        x >= self.bounds[0]
+            && x <= self.bounds[1]
+            && !self.excluded.iter().any(|[a, b]| x >= *a && x <= *b)
+    }
+    fn valid_edges(&self) -> Result<[f64; 2]> {
+        let [mut left, mut right] = self.bounds;
+        for &[a, b] in &self.excluded {
+            if left >= a && left <= b {
+                left = b.next_up();
+            }
+        }
+        for &[a, b] in self.excluded.iter().rev() {
+            if right >= a && right <= b {
+                right = a.next_down();
+            }
+        }
+        ensure!(
+            left < right && self.contains(left) && self.contains(right),
+            "insufficient valid input domain"
+        );
+        Ok([left, right])
     }
     fn request(&self, s: &BatchSolver, x: f64) -> Result<ntk_core::EvaluationRequest> {
         let mut p = self.fixed.clone();
@@ -144,7 +167,7 @@ impl Job {
         }
     }
     fn propose(&self, rows: &[Observation]) -> Result<(f64, String)> {
-        let [lo, hi] = self.bounds;
+        let [lo, hi] = self.valid_edges()?;
         if rows.is_empty() {
             return Ok((lo, "range_endpoint".into()));
         }
@@ -177,6 +200,13 @@ impl Job {
         let mut candidates = vec![lo, hi];
         let mut knots: Vec<_> = rows.iter().map(|r| r.x).collect();
         knots.extend([lo, hi]);
+        knots.extend(
+            self.excluded
+                .iter()
+                .flatten()
+                .copied()
+                .filter(|x| *x >= lo && *x <= hi),
+        );
         knots.sort_by(f64::total_cmp);
         candidates.extend(knots.windows(2).map(|p| p[0] + (p[1] - p[0]) * 0.5));
         for i in 1..128 {
@@ -184,7 +214,7 @@ impl Job {
         }
         let mut best = None;
         for x in candidates {
-            if rows.iter().any(|r| r.x == x) {
+            if !self.contains(x) || rows.iter().any(|r| r.x == x) {
                 continue;
             }
             let p = model.predict(&[x])?;
@@ -240,7 +270,7 @@ impl Job {
                 "needs_measurement",
             ));
         }
-        let brackets = intervals(&s.rows, self.target);
+        let brackets = intervals(&s.rows, self.target, &self.excluded);
         if s.root.is_none() && !brackets.is_empty() {
             if brackets.len() > 1 && self.interval_index.is_none() {
                 return Ok((None, "select_interval"));
@@ -263,6 +293,7 @@ impl Job {
         }
         if let Some(root) = &mut s.root {
             while let Some(x) = root.ask()? {
+                ensure!(self.contains(x), "root proposal outside valid domain");
                 if let Some(r) = s.rows.iter().find(|r| r.x == x) {
                     root.tell(x, r.value - self.target)?
                 } else {
@@ -352,6 +383,14 @@ impl Job {
                 && !self.output.is_empty(),
             "invalid operating point specification"
         );
+        ensure!(
+            self.excluded
+                .iter()
+                .all(|[a, b]| self.bounds[0] <= *a && a <= b && *b <= self.bounds[1])
+                && self.excluded.windows(2).all(|p| p[0][1] < p[1][0]),
+            "excluded intervals must be sorted, disjoint and in bounds"
+        );
+        let edges = self.valid_edges()?;
         let solver = profile
             .map(|p| BatchSolver::open(p, workspace, cancel.clone()))
             .transpose()?;
@@ -362,7 +401,7 @@ impl Job {
                     && !self.fixed.contains_key(&self.input),
                 "input/output or units differ from profile"
             );
-            s.validate(&self.request(s, self.bounds[0])?)?;
+            s.validate(&self.request(s, edges[0])?)?;
         }
         let journal = solver
             .as_ref()
@@ -383,7 +422,7 @@ impl Job {
             if let Some(index) = self.interval_index {
                 if s.root.is_none()
                     && s.definition["interval_index"].is_null()
-                    && intervals(&s.rows, self.target).len() > 1
+                    && intervals(&s.rows, self.target, &self.excluded).len() > 1
                 {
                     s.definition["interval_index"] = index.into();
                 }
@@ -544,7 +583,7 @@ impl Job {
         let confirmed = stop == "residual_tolerance";
         progress(&format!("stop={stop}, wall {:.3} s", state.wall_seconds));
         Ok((
-            json!({"kind":"operating_point","report":{"stop":stop,"confirmed":confirmed,"operating_point":best.filter(|_|confirmed),"next":next,"nearest_below":below,"nearest_above":above,"intervals":intervals(&state.rows,self.target),"last_bracket":state.root.as_ref().and_then(|r|r.report().bracket),"observations":observations,"attempts":state.attempts,"requests":state.attempts.len(),"solver_calls":state.attempts.iter().filter(|a|a.launched).count(),"cache_hits":state.attempts.iter().filter(|a|a.cache_hit).count(),"wall_seconds":state.wall_seconds,"input_unit":self.input_unit,"output_unit":self.output_unit}}),
+            json!({"kind":"operating_point","report":{"stop":stop,"confirmed":confirmed,"operating_point":best.filter(|_|confirmed),"next":next,"nearest_below":below,"nearest_above":above,"intervals":intervals(&state.rows,self.target,&self.excluded),"last_bracket":state.root.as_ref().and_then(|r|r.report().bracket),"observations":observations,"attempts":state.attempts,"requests":state.attempts.len(),"solver_calls":state.attempts.iter().filter(|a|a.launched).count(),"cache_hits":state.attempts.iter().filter(|a|a.cache_hit).count(),"wall_seconds":state.wall_seconds,"input_unit":self.input_unit,"output_unit":self.output_unit}}),
             confirmed,
         ))
     }
