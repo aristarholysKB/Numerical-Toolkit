@@ -23,6 +23,8 @@ The operating-point study queries compatible measurements from SQLite, selects o
 
 ## Numerical responsibilities
 
+The 1.4 adapter owns a private attempt journal. The consumer sees a value only after process completion, export verification and physics validation. The CLI status stream and desktop read the same snapshots. A recovery gets a fresh directory, a verified copy of the saved field and a link to the attempt that created it. The optimizer stores its own observations, remaining work and pending point independently. NSGA-II commits the population and ChaCha12 position at generation boundaries and checks deterministic replay against the receipt sequence. [Execution and recovery](RELIABLE_EXECUTION.md)
+
 `ntk-roots` implements bisection and safeguarded Brent–Dekker. `ntk-optimize` implements bounded optimization and NSGA-II. `ntk-interpolation` provides interpolants and least-squares approximation. `ntk-surrogate` implements GP regression and validation-based hierarchy selection. The remaining numerical crates build sampling designs, estimate sensitivity, integrate tabulated data and assess refinement. Unit conversion, scheduling, external process control and GUI state stay outside these numerical routines.
 
 `ntk-studies` combines these pieces. Independent samples may use a bounded local Rayon pool. Dependent root or active-learning steps wait for the preceding measurement. The mesher interface in `ntk-core` exchanges file paths, digests and units with optional providers. The binary can run without PlasmaMesh.

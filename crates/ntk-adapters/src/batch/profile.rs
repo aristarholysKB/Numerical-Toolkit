@@ -81,6 +81,10 @@ pub struct Profile {
     pub export: Option<Export>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mph: Option<Mph>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supervision: Option<super::monitor::Supervision>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub geometry: Option<super::geometry::Geometry>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -111,6 +115,12 @@ pub(super) fn simple_name(s: &str) -> bool {
 impl Profile {
     pub(super) fn validate(&self) -> Result<()> {
         super::physics::validate(&self.physics, self)?;
+        if let Some(supervision) = &self.supervision {
+            supervision.validate(&self.driver)?;
+        }
+        if let Some(geometry) = &self.geometry {
+            geometry.validate()?;
+        }
         if let Some(export) = &self.export {
             ensure!(
                 simple_name(&export.dataset)

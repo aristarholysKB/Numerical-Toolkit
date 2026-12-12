@@ -93,6 +93,12 @@ def verify(binary, output):
         first=study(pareto); second=study(pareto)
         assert 0<second["replayed_receipts"]==first["unique_points"]<24 and first["front"]==second["front"]
         assert first["duplicate_proposals"]+first["unique_points"]==24
+        generation=workspace/"pareto/replay/generation.json"
+        saved=json.loads(generation.read_bytes())
+        assert saved["evaluations"]==saved["budget"]==24 and len(saved["population"])==8
+        generation.write_text(json.dumps(dict(saved,chacha12_word_position=0)))
+        study(pareto,ok=False)
+        generation.write_text(json.dumps(saved))
         study(dict(pareto,seed=19),ok=False)
         (workspace/"pareto/replay/0.json").write_text("{}")
         study(pareto,ok=False)

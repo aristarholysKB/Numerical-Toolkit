@@ -1,7 +1,8 @@
 //! Constrained NSGA-II with elitist survival, binary tournaments and crowding distance.
 use super::Goal;
 use anyhow::{ensure, Context, Result};
-use rand::{rngs::StdRng, Rng, SeedableRng};
+use rand::{Rng, SeedableRng};
+use rand_chacha::ChaCha12Rng;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -170,7 +171,30 @@ pub fn nsga2(
     population: usize,
     budget: usize,
     seed: u64,
+    evaluate: impl FnMut(&BTreeMap<String, f64>) -> Result<BTreeMap<String, f64>>,
+) -> Result<Report> {
+    nsga2_recorded(problem, population, budget, seed, evaluate, |_| Ok(()))
+}
+
+/// A generation boundary can be reconstructed from the seed and verified receipts.
+/// Record the stream position explicitly so incompatible RNG replays fail closed.
+#[derive(Serialize)]
+pub struct Generation<'a> {
+    pub population: &'a [Solution],
+    pub evaluations: usize,
+    pub budget: usize,
+    pub generation: usize,
+    pub seed: u64,
+    pub chacha12_word_position: u64,
+}
+
+pub fn nsga2_recorded(
+    problem: &Problem,
+    population: usize,
+    budget: usize,
+    seed: u64,
     mut evaluate: impl FnMut(&BTreeMap<String, f64>) -> Result<BTreeMap<String, f64>>,
+    mut record: impl FnMut(Generation<'_>) -> Result<()>,
 ) -> Result<Report> {
     ensure!(
         (4..=1024).contains(&population) && budget >= population,
@@ -196,7 +220,7 @@ pub fn nsga2(
             "invalid constraint"
         );
     }
-    let mut rng = StdRng::seed_from_u64(seed);
+    let mut rng = ChaCha12Rng::seed_from_u64(seed);
     let mut p = Vec::new();
     let mut feasible = 0;
     let mut score = |point| -> Result<Solution> {
@@ -220,9 +244,20 @@ pub fn nsga2(
     }
     let mut calls = p.len();
     let mut generations = 0;
-    while calls < budget {
+    loop {
+        record(Generation {
+            population: &p,
+            evaluations: calls,
+            budget,
+            generation: generations,
+            seed,
+            chacha12_word_position: rng.get_word_pos().try_into()?,
+        })?;
+        if calls == budget {
+            break;
+        }
         let (rank, dist) = problem.rank(&p);
-        let tournament = |rng: &mut StdRng| {
+        let tournament = |rng: &mut ChaCha12Rng| {
             let a = rng.gen_range(0..population);
             let b = rng.gen_range(0..population);
             if (rank[a], -dist[a]) < (rank[b], -dist[b]) {

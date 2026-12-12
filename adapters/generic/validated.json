@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "driver": {"kind":"generic"},
+  "model_id": "validated-synthetic-heater",
+  "solver_revision": "NTK analytical heater v1",
+  "executable": "../../ntk-cli",
+  "model":"heater.json",
+  "inputs":{"P":"kW"},
+  "outputs":{"T":"degC"},
+  "args":["solver","sample","--model","{{model}}","--request","{{request}}","--output","{{output}}"],
+  "output_format":{"kind":"json"},
+  "output_file":"result.json",
+  "timeout_ms":10000,
+  "supervision":{"grace_ms":500,"wall_budget_ms":20000},
+  "physics":[
+    {"name":"heater setting","source":"control","terms":{"P":1},"unit":"kW","min":1,"max":100},
+    {"name":"material range","source":"response","terms":{"T":1},"unit":"degC","min":20,"max":550}
+  ],
+  "cache":true
+}

@@ -1,5 +1,5 @@
 use super::*;
-use ntk_optimize::pareto::{nsga2, Problem};
+use ntk_optimize::pareto::{nsga2_recorded, Problem};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Job {
@@ -53,11 +53,17 @@ impl Job {
             let dir = workspace.join("pareto").join(name);
             let path = dir.join("definition.json");
             let lock = ntk_runtime::lock_state(&path)?;
-            let settings=json!({"version":1,"ntk":env!("CARGO_PKG_VERSION"),"problem":self.problem,
+            let settings=json!({"version":2,"algorithm":"nsga2-chacha12-v1","problem":self.problem,
                 "population":self.population,"budget":self.budget,"seed":self.seed,"benchmark":self.benchmark,
                 "model_hash":solver.as_ref().map(BatchSolver::identity)});
             if path.try_exists()? {
-                let old:Value=serde_json::from_slice(&std::fs::read(&path)?)?;
+                let mut old:Value=serde_json::from_slice(&std::fs::read(&path)?)?;
+                // v1.3 used rand 0.8 StdRng, i.e. the same ChaCha12 stream.
+                if old["version"] == 1 && old["ntk"] == "1.3.0" {
+                    old.as_object_mut().context("invalid Pareto definition")?.remove("ntk");
+                    old["version"] = json!(2);
+                    old["algorithm"] = json!("nsga2-chacha12-v1");
+                }
                 ensure!(old==settings,"Pareto checkpoint definition differs");
             } else {
                 ensure!(std::fs::read_dir(&dir)?.count()==1,"missing Pareto checkpoint definition");
@@ -70,7 +76,7 @@ impl Job {
         let mut duplicates = 0;
         let mut calls = 0;
         let mut hits = 0;
-        let report = nsga2(
+        let report = nsga2_recorded(
             &self.problem,
             self.population,
             self.budget,
@@ -125,6 +131,31 @@ impl Job {
                 };
                 history.insert(key, outputs.clone());
                 Ok(outputs)
+            },
+            |generation| {
+                if let Some((dir, _)) = &checkpoint {
+                    let path = dir.join("generation.json");
+                    if path.is_file() {
+                        let old: Value = serde_json::from_slice(&std::fs::read(&path)?)?;
+                        let saved = old["generation"].as_u64().context("missing generation")?;
+                        ensure!(
+                            saved < self.budget.div_ceil(self.population) as u64,
+                            "invalid saved generation"
+                        );
+                        if saved > generation.generation as u64 {
+                            return Ok(());
+                        }
+                        if saved == generation.generation as u64 {
+                            ensure!(
+                                old == serde_json::to_value(&generation)?,
+                                "incompatible population or RNG replay"
+                            );
+                            return Ok(());
+                        }
+                    }
+                    ntk_runtime::atomic_write(&path, &serde_json::to_vec(&generation)?)?;
+                }
+                Ok(())
             },
         )?;
         let complete = !report.front.is_empty();
