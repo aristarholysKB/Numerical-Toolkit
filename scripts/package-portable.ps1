@@ -55,6 +55,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $RepoDir 'portable/README.md') -Destination (Join-Path $Package 'README.txt')
     Copy-Item -LiteralPath (Join-Path $RepoDir 'LICENSE') -Destination (Join-Path $Package 'LICENSE-existing.txt')
     Copy-Item -LiteralPath (Join-Path $RepoDir 'examples/solver-request.json') -Destination (Join-Path $Package 'examples')
+    Copy-Item -LiteralPath (Join-Path $RepoDir 'examples/cluster.json') -Destination (Join-Path $Package 'examples')
     Copy-Item -Recurse -LiteralPath (Join-Path $RepoDir 'examples/studies') -Destination (Join-Path $Package 'examples')
     Get-ChildItem -LiteralPath (Join-Path $RepoDir 'adapters') | Copy-Item -Recurse -Destination (Join-Path $Package 'adapters')
     Get-ChildItem -LiteralPath (Join-Path $RepoDir 'docs') -File | Where-Object { $_.Extension -in @('.md','.txt') } | Copy-Item -Destination (Join-Path $Package 'docs')

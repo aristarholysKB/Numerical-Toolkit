@@ -88,7 +88,7 @@ if [[ $platform == windows-x64 ]]; then
 fi
 install -m 644 -- "$repo_dir/portable/README.md" "$package/README.txt"
 install -m 644 -- "$repo_dir/LICENSE" "$package/LICENSE-existing.txt"
-install -m 644 -- "$repo_dir/examples/solver-request.json" "$package/examples/"
+install -m 644 -- "$repo_dir/examples/solver-request.json" "$repo_dir/examples/cluster.json" "$package/examples/"
 cp -R -- "$repo_dir/examples/approx" "$repo_dir/examples/studies" "$package/examples/"
 cp -R -- "$repo_dir/adapters/." "$package/adapters/"
 install -m 644 -- "$repo_dir/docs/"*.md "$repo_dir/docs/"*.txt "$package/docs/"
