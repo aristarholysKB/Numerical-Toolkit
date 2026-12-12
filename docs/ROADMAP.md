@@ -142,3 +142,16 @@ Implemented grid studies, reliability checks, cost and degree selection, budgete
 ## 1.9.0 · local implementation
 
 Implemented the native project catalogue, tagged history, archive and comparison operations, six report formats, optional Python scientific integrations, a guided study panel, plots and controller management. A headless frame and programmatic operations were exercised. Native interaction, accessibility and platform fonts require workstation checks. [Guide](PROJECTS.md)
+
+## 2.0.0 · local implementation
+
+Implemented the shared [experiment contract](WORKFLOW.md), preflight checks, optional stages, measured and predicted fronts, strategy rationale and overrides, native project reporting, and 1.x replay. The development build preserves the v1 SDK entry points. [Architecture review](ARCHITECTURE.md) · [Measured results](SCIENTIFIC_BENCHMARKS.md)
+
+| Status | Remaining boundary |
+|---|---|
+| Implemented | CPU workflow, measured confirmation, analytic regression panel, Windows cross-build and Linux native package |
+| Partially implemented | CPU prediction scheduling, scalar hp refinement, empirical confidence intervals and one test per multiobjective family |
+| Missing | Whole-workflow interruption journal, native analytic gradient transport and validated GPU execution |
+| Requires external validation | Windows on physical hardware, actual remote deployments, rootless Podman, licensed output semantics, fidelity controls and high-dimensional remeshing |
+
+See the [technical debt register](TECHNICAL_DEBT.md) and [workstation checklist](VALIDATION_EXTERNAL.md).

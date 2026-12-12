@@ -29,9 +29,9 @@ The 1.4 adapter owns a private attempt journal. The consumer sees a value only a
 
 `ntk-studies` combines these pieces. Independent samples may use a bounded local Rayon pool. Dependent root or active-learning steps wait for the preceding measurement. The mesher interface in `ntk-core` exchanges file paths, digests and units with optional providers. The binary can run without PlasmaMesh.
 
-## Future external workers
+## Process ownership
 
-Release 1.7 is planned to let an independent executor accept versioned evaluation requests and return verified results. This requires matching model and executable identities, tracking attempts, recovering lost workers, handling cancellation and respecting solver license limits. Today the portable application's adapter starts and supervises a local process. Persistent COMSOL server sessions and distributed work queues have separate lifecycle and verification requirements. [Roadmap](ROADMAP.md)
+The solver adapter supervises each local child. An independent [cluster worker](CLUSTER.md) can host the same adapter when the operator has installed an approved profile. Server sessions managed by proprietary applications retain their own lifecycle. A worker heartbeat alone cannot prove that a vendor solve or license checkout has stopped.
 
 ## 1.3 product boundaries
 
@@ -71,3 +71,20 @@ The convergence crate implements the mathematical estimators, marking strategy, 
 ## Experiment records
 
 The study dispatcher wraps an existing numerical job in an optional project action. Execution produces a checked immutable record. Catalogue labels can change without altering the numerical evidence. Both desktop and automatic report generation consume the same chart series. The SDK keeps ABI v1. [Reporting and import](PROJECTS.md)
+
+## 2.0 architecture review
+
+The study dispatcher provides one place to validate a structured experiment, call existing methods, enforce a request budget and publish progress to the clients. The [workflow](WORKFLOW.md) is additive. Standalone numerical methods and earlier job layouts retain their own validation, replay and error handling.
+
+| Responsibility | Owning implementation and boundary |
+|---|---|
+| Problem, parameter and observable | `ntk_studies::workflow::Problem` maps bounded, named parameters to observed units. The optimizer's `Objective` and `Constraint` types carry goals and limits. Scalar and vector tasks share domain validation and feasibility scoring. |
+| Evaluator, solver and fidelity | `Evaluator` selects Sphere, Schaffer or a configured adapter. `ntk_core::Solver` and `FidelityLevel` validate each request. Physics rules, receipts, cache identities and driver controls stay in the adapter. |
+| Model and acquisition | `SurrogateModel` and `AcquisitionFunction` reuse the existing hierarchy and finite-pool ranking. The training table retains observed costs. The prediction pool has no access to the solver. |
+| Experiment, computational budget and validation policy | `Experiment` contains optional stages, settings, data and the seed. `ComputationalBudget` reserves calls and sets the deadline. `ValidationPolicy` assesses feasibility, cross-validation error and candidate error. |
+| Execution backend and resource management | A per-run `ExecutionBackend` owns mutable solver state and request counters. `ResourceManager` bounds the parallel risk stage using hardware discovery. The separate controller handles independent distributed tasks. |
+| Result and artifacts | Study dispatch returns a report and a completion flag in the v1 envelope. The project record stores serializable inputs, results and environment evidence. Artifact entries map filenames to SHA-256 digests in a project directory. |
+
+Dependency checks precede external launches. Costly calls are reserved for Morris, evaluated designs, adaptive additions, direct searches, direct risk propagation and confirmations. The optimizer consumes a callback that either measures or predicts. Model predictions remain separate until a solver response is checked. Numerical providers do not render reports or manage user projects. A reporting request invokes the same numerical job once and delegates artifact writes to the project service.
+
+The versioned contract is the study JSON and C ABI. Rust code can construct `ntk_studies::workflow::Experiment` or call `execute_with_progress` directly. Internal scheduling and optimizer implementation details are not part of the binary ABI. See [SDK examples](SDK.md) and [migration](WORKFLOW.md#migrating-from-1x).

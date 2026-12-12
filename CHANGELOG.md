@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 · Unified experiments · local development
+
+- Compose optional sensitivity screening, design, evaluation, modeling, sampling, optimization, risk, confirmation and project reports. Inspect the chosen methods and request reservations before interpreting results.
+- Run the same study from the GUI, CLI, Python helper or C ABI v1. The 1.x study formats continue to work. [Workflow and migration](docs/WORKFLOW.md) · [Portable builds](docs/PORTABLE_BUILD.md)
+- Compare eight scalar functions, three multiobjective families and six prediction panels. The fixed-kernel model undercovers several test cases. Review [the measurements and limitations](docs/SCIENTIFIC_BENCHMARKS.md) before relying on its intervals.
+- Windows x64 cross-builds passed startup under Wine. Native Windows, commercial models, real distributed installations and device-specific acceleration require separate checks.
+
 ## 1.9.0 · Scientific workflow · local development
 
 - Organize experiments into tagged projects, compare numeric metrics and archive or transfer checked numerical records. Generate HTML, Markdown, PDF, LaTeX, CSV and JSON.

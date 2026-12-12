@@ -1,5 +1,7 @@
 # Numerical methods
 
+The [2.0 experiment runner](WORKFLOW.md) composes existing estimators. Adaptive rounds target successive objectives in order. Predictions are scored separately from measured nondominated candidates. Monte Carlo summaries estimate the marginal response distribution over independent uniform coordinates. A held-out confirmation error is the largest absolute objective discrepancy at one selected point. The [scientific benchmark suite](SCIENTIFIC_BENCHMARKS.md) gives equations, independent reference solves and interval coverage limits.
+
 The [mesh control guide](MESH_CONTROL.md) describes the Poisson reference, GCI applicability, local norms, degree budgets and matched indicator comparison.
 
 The [inverse problem guide](CALIBRATION.md) covers weighted residuals, bounded updates, Tikhonov priors, posterior sampling, Jacobian diagnostics, expression dimensions and leave-one-out scoring.

@@ -26,3 +26,9 @@ Record the executable and model digests, product build, OS, profile, license con
 
 - [ ] Check keyboard navigation, scaling and switching presets on Windows and Linux. Inspect high-density plots and queue recovery while the desktop is open.
 - [ ] Check Unicode titles in HTML, JSON and Markdown. Review the ASCII-only PDF fallback and render the LaTeX export on the target system.
+
+## 2.0.0 confirmation and packaging
+
+- [ ] Extract the ZIP on a Windows x64 workstation without developer tools. Check the SHA-256, GUI, SQLite and CLI workflow with the native graphics stack. Repeat with the native MSVC package and a C ABI client. A Wine run alone does not establish native compatibility.
+- [ ] Use reviewed primary and confirmation fidelity controls on one installed solver. Inspect the provider's actual mesh, tolerance and requested outputs for both levels. Verify the budget, cache identity, launched attempts and all confirmation errors against independent exports.
+- [ ] Record the uncertainty coverage on independent engineering cases. Check width, residual structure and cost before accepting any automatically selected strategy.
