@@ -8,3 +8,10 @@ Record the executable and model digests, product build, OS, profile, license con
 - [ ] Replay Busbar, induction and IR heater cases with independent energy balances. Clearly distinguish direct measurements, archived observations and surrogate predictions.
 - [ ] Check ANSYS Mechanical and MAPDL separately, including native result selectors, license refusal, nonconvergence and termination of the complete job. Validate ElSpin and other user models against their native exports.
 - [ ] Check CPU affinity, Windows processor groups, GPU memory and utilization against the platform tools. Check remote Linux, Windows and Podman process loss and recovery on authorized test hosts.
+
+## Worker deployments
+
+- [ ] Use a dedicated account on Linux and Windows with restricted public keys. Verify host identity independently, then run the same signed-off jobs over OpenSSH. Check denial for a missing profile, altered profile content and an unauthorized account.
+- [ ] Exercise a real network interruption and loss of the controller. Confirm that completed artifacts are reused, unfinished work is rerun and no duplicate commercial license remains checked out.
+- [ ] Load a reviewed core image in rootless Podman. Check its runtime CPU, memory and networking limits and compare the numerical output to a native worker.
+- [ ] Verify actual GPU identifiers, VRAM and license availability on each production host. Validate the resource descriptions used by the scheduler against measured capacity.

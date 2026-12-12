@@ -130,3 +130,7 @@ Implemented joint fidelity decisions, named physics compatibility, local sensiti
 ## 1.6.0 · local implementation
 
 Implemented bounded weighted time-series inversion, diagonal regularization, posterior sampling, identifiability and validation diagnostics, and optional scalar symbolic search. Real thermal-property calibration requires a reviewed profile and sufficiently informative experiments. [Worked examples](CALIBRATION.md)
+
+## 1.7.0 · local implementation
+
+Implemented asynchronous slots, priority and cost scheduling, license reservations, leases, retry, deduplication, checkpointed results, SSH and Podman launch modes. Local process interruption and SSH loopback are exercised. Host-wide enforcement, actual Podman, other physical hosts, Windows and licensed software require external checks. [Worker protocol](CLUSTER.md)

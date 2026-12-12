@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 · Distributed computing · local development
+
+- Dispatch independent studies or registered solver jobs across local, SSH or Podman workers. Schedule against resource descriptions and license counts.
+- Detect failed workers, retry eligible jobs, deduplicate identical work and resume with SHA-256-verified results. [Operations and limits](docs/CLUSTER.md) · [Portable builds](docs/PORTABLE_BUILD.md)
+
 ## 1.6.0 · Inverse problems and calibration · local development
 
 - Fit bounded parameters to incomplete, heteroscedastic time series. Compare Gauss–Newton and Levenberg–Marquardt, regularize and optionally sample a posterior.

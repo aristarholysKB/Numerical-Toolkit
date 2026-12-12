@@ -59,3 +59,7 @@ The study dispatcher uses one ordered set of coordinates for external evaluation
 ## Inverse models
 
 The optimizer consumes a typed parameter box and a callback returning standardized residuals. Study code owns time alignment, holdouts, solver bindings and accounting. The same least-squares engine works with a synthetic cooling law and an installed user evaluator. Symbolic discovery separately evaluates a restricted dictionary with dimensional checks. [Inputs and diagnostics](CALIBRATION.md)
+
+## Controller and workers
+
+The CLI controller holds the registry lock. The scheduler consumes immutable tasks, resource offers and global license counts. A transport owns one attempt and relays heartbeats and a verified JSON result through private pipes or OpenSSH. Workers invoke the shared numerical dispatcher or a preinstalled solver profile in private directories. [Deployment and failure semantics](CLUSTER.md)

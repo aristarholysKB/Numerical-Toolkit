@@ -67,6 +67,7 @@ Each row uses the workload and reference shown. Follow the version links for the
 | [1.4.2](docs/ADAPTIVE_PARETO.md) | Constrained Schaffer, ten evaluations, eight seeds | Median IGD 0.24695 for EI and 0.15371 for distance | Hybrid 0.23249, with median synthetic work 18.45 |
 | [1.5.0](docs/UNCERTAINTY.md) | Mean of x + y + xy, 256 points, independent unit uniforms | Monte Carlo median absolute error 0.02544 over eight seeds | Latin hypercube 0.001385 over eight seeds, deterministic Sobol 0.000003815 |
 | [1.6.0](docs/CALIBRATION.md) | Cooling model, absolute error at one withheld time, 36 forward evaluations | Linear interpolation 0.7200 | PCHIP 0.06745, natural cubic spline 0.002632. Across 16 separate noisy fits, maximum parameter difference from SciPy 1.20e-7 |
+| [1.7.0](docs/CLUSTER.md) | Four synthetic jobs with 200 ms delay, five paired Linux runs, same EPYC host as 1.4.1 | One local worker 1.935 s median | Two local workers 0.975 s median, zero output error. Includes startup and simulated waiting |
 
 The 1.4.0 and 1.4.1 timings include command startup on Linux x86-64, AMD EPYC 9V74, four permitted workers and Rust 1.94.0 release builds. The 1.4.1 comparison includes fitting and serialization. Smaller errors and IGD indicate closer agreement with the reference. [Reproduction guide](docs/REPRODUCIBILITY.md)
 
