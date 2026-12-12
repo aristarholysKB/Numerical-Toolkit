@@ -10,6 +10,7 @@ mod mesh;
 mod operating;
 mod pareto;
 mod prediction;
+pub mod project;
 mod surrogate;
 mod uncertainty;
 use anyhow::{ensure, Context, Result};
@@ -32,6 +33,7 @@ use std::{
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Study {
+    Project(Box<project::Job>),
     MeshConvergence(Box<mesh::Job>),
     RefineMesh {
         request: ntk_convergence::mesh::Refinement,
@@ -293,6 +295,7 @@ fn run(
     progress: &dyn Fn(&str),
 ) -> Result<(Value, bool)> {
     let quantity = match &job {
+        Study::Project(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::Discover(spec) => return spec.run(&cancel),
         Study::MeshConvergence(spec) => return spec.run(workspace, profile, cancel),
         Study::RefineMesh { request } => {

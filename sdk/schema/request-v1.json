@@ -39,6 +39,7 @@
                 "mesh_convergence",
                 "refine_mesh",
                 "discover",
+                "project",
                 "optimize",
                 "uniform",
                 "adaptive",

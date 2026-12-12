@@ -1,0 +1,28 @@
+{
+  "kind": "project",
+  "project": "heat-transfer",
+  "action": {
+    "kind": "run",
+    "title": "Manufactured Poisson integral",
+    "tags": ["reference", "grid"],
+    "formula": "Integral of sin(pi x) on the unit interval = 2/pi",
+    "limitations": "One-dimensional smooth solution with homogeneous boundary values.",
+    "study": {
+      "kind": "mesh_convergence",
+      "source": {"kind": "poisson"},
+      "similar_grids": true,
+      "minimize": "dofs",
+      "safety_factor": 1.25,
+      "order_tolerance": 0.1,
+      "tolerance": 0.0002,
+      "max_dofs": 65,
+      "levels": [
+        {"dofs": 5, "spacing": 0.25},
+        {"dofs": 9, "spacing": 0.125},
+        {"dofs": 17, "spacing": 0.0625},
+        {"dofs": 33, "spacing": 0.03125},
+        {"dofs": 65, "spacing": 0.015625}
+      ]
+    }
+  }
+}
