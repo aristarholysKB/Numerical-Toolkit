@@ -1355,6 +1355,7 @@
   },
   "surrogates": {
     "forrester": {
+      "method": "global",
       "high": 24,
       "calibration": 64,
       "low": 0,
@@ -1525,6 +1526,7 @@
       }
     },
     "ishigami": {
+      "method": "global",
       "high": 24,
       "calibration": 64,
       "low": 0,
@@ -1695,6 +1697,7 @@
       }
     },
     "friedman1": {
+      "method": "global",
       "high": 24,
       "calibration": 64,
       "low": 0,
@@ -1865,6 +1868,7 @@
       }
     },
     "heteroscedastic": {
+      "method": "global",
       "high": 24,
       "calibration": 64,
       "low": 0,
@@ -2035,6 +2039,7 @@
       }
     },
     "jump": {
+      "method": "global",
       "high": 24,
       "calibration": 64,
       "low": 0,
@@ -2205,6 +2210,7 @@
       }
     },
     "multifidelity": {
+      "method": "multifidelity",
       "high": 24,
       "calibration": 64,
       "low": 48,
@@ -2370,6 +2376,861 @@
           "bootstrap_median_95": [
             0.3376780532669572,
             2.1109056746494526
+          ]
+        }
+      }
+    },
+    "forrester_optimized": {
+      "method": "optimized",
+      "high": 24,
+      "calibration": 64,
+      "low": 0,
+      "test": 128,
+      "runs": [
+        {
+          "seed": 17,
+          "rmse": 0.04120525225823515,
+          "mae": 0.010634245415338408,
+          "maximum_error": 0.27309191838044633,
+          "r2": 0.999835911360855,
+          "nominal_latent_coverage": 0.8828125,
+          "nominal_observation_coverage": 0.8828125,
+          "calibrated_observation_coverage": 1.0,
+          "calibrated_width": 0.5669703448540133
+        },
+        {
+          "seed": 91,
+          "rmse": 0.043822653108077904,
+          "mae": 0.010120187381199599,
+          "maximum_error": 0.38840445388601896,
+          "r2": 0.9999237560277241,
+          "nominal_latent_coverage": 0.9375,
+          "nominal_observation_coverage": 0.9375,
+          "calibrated_observation_coverage": 0.984375,
+          "calibrated_width": 0.35853715393450125
+        },
+        {
+          "seed": 130,
+          "rmse": 0.0688214274878406,
+          "mae": 0.01399363466101122,
+          "maximum_error": 0.5001884443555014,
+          "r2": 0.9997161312746449,
+          "nominal_latent_coverage": 0.9296875,
+          "nominal_observation_coverage": 0.9296875,
+          "calibrated_observation_coverage": 0.9140625,
+          "calibrated_width": 0.03797700093496559
+        },
+        {
+          "seed": 513,
+          "rmse": 0.02155343382680203,
+          "mae": 0.009024994118113961,
+          "maximum_error": 0.09379602822222921,
+          "r2": 0.9999847752031397,
+          "nominal_latent_coverage": 0.75,
+          "nominal_observation_coverage": 0.75,
+          "calibrated_observation_coverage": 0.953125,
+          "calibrated_width": 0.12257623941696849
+        },
+        {
+          "seed": 610,
+          "rmse": 0.07307827464243553,
+          "mae": 0.013703772097888891,
+          "maximum_error": 0.6492553769218201,
+          "r2": 0.9997047055016381,
+          "nominal_latent_coverage": 1.0,
+          "nominal_observation_coverage": 1.0,
+          "calibrated_observation_coverage": 0.96875,
+          "calibrated_width": 0.3427970038626036
+        },
+        {
+          "seed": 811,
+          "rmse": 0.0015396627586599682,
+          "mae": 0.0008724535280805101,
+          "maximum_error": 0.004770712432380364,
+          "r2": 0.9999998410343042,
+          "nominal_latent_coverage": 0.9921875,
+          "nominal_observation_coverage": 0.9921875,
+          "calibrated_observation_coverage": 0.8984375,
+          "calibrated_width": 0.0050495090005615514
+        },
+        {
+          "seed": 934,
+          "rmse": 0.008290133088192715,
+          "mae": 0.0032811338743319153,
+          "maximum_error": 0.03274321879172959,
+          "r2": 0.9999958000541033,
+          "nominal_latent_coverage": 1.0,
+          "nominal_observation_coverage": 1.0,
+          "calibrated_observation_coverage": 0.9765625,
+          "calibrated_width": 0.058462663833945605
+        },
+        {
+          "seed": 1337,
+          "rmse": 0.009170966131030522,
+          "mae": 0.0041468949635458385,
+          "maximum_error": 0.04359697803300833,
+          "r2": 0.9999965310797952,
+          "nominal_latent_coverage": 0.921875,
+          "nominal_observation_coverage": 0.921875,
+          "calibrated_observation_coverage": 0.953125,
+          "calibrated_width": 0.0362133770957378
+        }
+      ],
+      "summary": {
+        "rmse": {
+          "median": 0.03137934304251859,
+          "minimum": 0.0015396627586599682,
+          "maximum": 0.07307827464243553,
+          "bootstrap_median_95": [
+            0.008290133088192715,
+            0.0688214274878406
+          ]
+        },
+        "mae": {
+          "median": 0.00957259074965678,
+          "minimum": 0.0008724535280805101,
+          "maximum": 0.01399363466101122,
+          "bootstrap_median_95": [
+            0.0032811338743319153,
+            0.013703772097888891
+          ]
+        },
+        "maximum_error": {
+          "median": 0.18344397330133777,
+          "minimum": 0.004770712432380364,
+          "maximum": 0.6492553769218201,
+          "bootstrap_median_95": [
+            0.03274321879172959,
+            0.5001884443555014
+          ]
+        },
+        "r2": {
+          "median": 0.9999542656154319,
+          "minimum": 0.9997047055016381,
+          "maximum": 0.9999998410343042,
+          "bootstrap_median_95": [
+            0.9997161312746449,
+            0.9999965310797952
+          ]
+        },
+        "nominal_latent_coverage": {
+          "median": 0.93359375,
+          "minimum": 0.75,
+          "maximum": 1.0,
+          "bootstrap_median_95": [
+            0.8828125,
+            1.0
+          ]
+        },
+        "nominal_observation_coverage": {
+          "median": 0.93359375,
+          "minimum": 0.75,
+          "maximum": 1.0,
+          "bootstrap_median_95": [
+            0.8828125,
+            1.0
+          ]
+        },
+        "calibrated_observation_coverage": {
+          "median": 0.9609375,
+          "minimum": 0.8984375,
+          "maximum": 1.0,
+          "bootstrap_median_95": [
+            0.9140625,
+            0.984375
+          ]
+        },
+        "calibrated_width": {
+          "median": 0.09051945162545705,
+          "minimum": 0.0050495090005615514,
+          "maximum": 0.5669703448540133,
+          "bootstrap_median_95": [
+            0.0362133770957378,
+            0.35853715393450125
+          ]
+        }
+      }
+    },
+    "ishigami_optimized": {
+      "method": "optimized",
+      "high": 24,
+      "calibration": 64,
+      "low": 0,
+      "test": 128,
+      "runs": [
+        {
+          "seed": 17,
+          "rmse": 2.6039442515839424,
+          "mae": 1.9380977761852158,
+          "maximum_error": 7.893544036429072,
+          "r2": 0.5019312625868457,
+          "nominal_latent_coverage": 0.78125,
+          "nominal_observation_coverage": 0.78125,
+          "calibrated_observation_coverage": 0.9296875,
+          "calibrated_width": 10.156184156505732
+        },
+        {
+          "seed": 91,
+          "rmse": 3.155108607277025,
+          "mae": 2.452936490848131,
+          "maximum_error": 10.43896091259337,
+          "r2": 0.33340624728915014,
+          "nominal_latent_coverage": 0.625,
+          "nominal_observation_coverage": 0.734375,
+          "calibrated_observation_coverage": 0.9296875,
+          "calibrated_width": 11.969987575498015
+        },
+        {
+          "seed": 130,
+          "rmse": 2.5729824125277014,
+          "mae": 1.7966998489395305,
+          "maximum_error": 9.90497357154181,
+          "r2": 0.4897127234990758,
+          "nominal_latent_coverage": 0.8984375,
+          "nominal_observation_coverage": 0.8984375,
+          "calibrated_observation_coverage": 0.9921875,
+          "calibrated_width": 17.839954959825295
+        },
+        {
+          "seed": 513,
+          "rmse": 3.674373473669607,
+          "mae": 2.7769110457852024,
+          "maximum_error": 12.372684799649493,
+          "r2": 0.15968009506676517,
+          "nominal_latent_coverage": 0.8828125,
+          "nominal_observation_coverage": 0.8828125,
+          "calibrated_observation_coverage": 0.9140625,
+          "calibrated_width": 13.524278842804321
+        },
+        {
+          "seed": 610,
+          "rmse": 2.5130955344587913,
+          "mae": 1.8752160258413082,
+          "maximum_error": 7.693566870402132,
+          "r2": 0.4475949262383002,
+          "nominal_latent_coverage": 0.9609375,
+          "nominal_observation_coverage": 0.9609375,
+          "calibrated_observation_coverage": 0.9375,
+          "calibrated_width": 10.173171910861038
+        },
+        {
+          "seed": 811,
+          "rmse": 3.11124747362301,
+          "mae": 2.255072511650169,
+          "maximum_error": 11.874101255109416,
+          "r2": 0.4445570798897187,
+          "nominal_latent_coverage": 0.796875,
+          "nominal_observation_coverage": 0.796875,
+          "calibrated_observation_coverage": 0.953125,
+          "calibrated_width": 14.725430045463256
+        },
+        {
+          "seed": 934,
+          "rmse": 2.6658857762150863,
+          "mae": 2.030511999188923,
+          "maximum_error": 9.34474441645563,
+          "r2": 0.44721668023216365,
+          "nominal_latent_coverage": 0.8828125,
+          "nominal_observation_coverage": 0.8828125,
+          "calibrated_observation_coverage": 0.9765625,
+          "calibrated_width": 12.542829479537941
+        },
+        {
+          "seed": 1337,
+          "rmse": 2.9170970366544453,
+          "mae": 2.2186620407580313,
+          "maximum_error": 10.008513842812878,
+          "r2": 0.3571904072301345,
+          "nominal_latent_coverage": 0.9765625,
+          "nominal_observation_coverage": 0.9765625,
+          "calibrated_observation_coverage": 1.0,
+          "calibrated_width": 21.546411190080313
+        }
+      ],
+      "summary": {
+        "rmse": {
+          "median": 2.7914914064347656,
+          "minimum": 2.5130955344587913,
+          "maximum": 3.674373473669607,
+          "bootstrap_median_95": [
+            2.5729824125277014,
+            3.155108607277025
+          ]
+        },
+        "mae": {
+          "median": 2.124587019973477,
+          "minimum": 1.7966998489395305,
+          "maximum": 2.7769110457852024,
+          "bootstrap_median_95": [
+            1.8752160258413082,
+            2.452936490848131
+          ]
+        },
+        "maximum_error": {
+          "median": 9.956743707177344,
+          "minimum": 7.693566870402132,
+          "maximum": 12.372684799649493,
+          "bootstrap_median_95": [
+            7.893544036429072,
+            11.874101255109416
+          ]
+        },
+        "r2": {
+          "median": 0.4458868800609412,
+          "minimum": 0.15968009506676517,
+          "maximum": 0.5019312625868457,
+          "bootstrap_median_95": [
+            0.33340624728915014,
+            0.4897127234990758
+          ]
+        },
+        "nominal_latent_coverage": {
+          "median": 0.8828125,
+          "minimum": 0.625,
+          "maximum": 0.9765625,
+          "bootstrap_median_95": [
+            0.78125,
+            0.9609375
+          ]
+        },
+        "nominal_observation_coverage": {
+          "median": 0.8828125,
+          "minimum": 0.734375,
+          "maximum": 0.9765625,
+          "bootstrap_median_95": [
+            0.78125,
+            0.9609375
+          ]
+        },
+        "calibrated_observation_coverage": {
+          "median": 0.9453125,
+          "minimum": 0.9140625,
+          "maximum": 1.0,
+          "bootstrap_median_95": [
+            0.9296875,
+            0.9921875
+          ]
+        },
+        "calibrated_width": {
+          "median": 13.033554161171132,
+          "minimum": 10.156184156505732,
+          "maximum": 21.546411190080313,
+          "bootstrap_median_95": [
+            10.173171910861038,
+            17.839954959825295
+          ]
+        }
+      }
+    },
+    "friedman1_optimized": {
+      "method": "optimized",
+      "high": 24,
+      "calibration": 64,
+      "low": 0,
+      "test": 128,
+      "runs": [
+        {
+          "seed": 17,
+          "rmse": 1.5155851503487967,
+          "mae": 1.134468796409289,
+          "maximum_error": 5.706080282505257,
+          "r2": 0.8932570496500931,
+          "nominal_latent_coverage": 0.9921875,
+          "nominal_observation_coverage": 0.9921875,
+          "calibrated_observation_coverage": 0.9453125,
+          "calibrated_width": 6.323587855128565
+        },
+        {
+          "seed": 91,
+          "rmse": 3.023652612116261,
+          "mae": 2.3295029595122934,
+          "maximum_error": 15.161550230648368,
+          "r2": 0.5456410794219793,
+          "nominal_latent_coverage": 0.71875,
+          "nominal_observation_coverage": 0.71875,
+          "calibrated_observation_coverage": 0.9453125,
+          "calibrated_width": 11.27849937765728
+        },
+        {
+          "seed": 130,
+          "rmse": 2.1406925309906595,
+          "mae": 1.4708533672679964,
+          "maximum_error": 7.5005715007309846,
+          "r2": 0.8183112172394871,
+          "nominal_latent_coverage": 0.671875,
+          "nominal_observation_coverage": 0.671875,
+          "calibrated_observation_coverage": 0.9375,
+          "calibrated_width": 9.542460756506173
+        },
+        {
+          "seed": 513,
+          "rmse": 2.8636991484216825,
+          "mae": 2.015125296587117,
+          "maximum_error": 9.47291159834549,
+          "r2": 0.7114253895196363,
+          "nominal_latent_coverage": 0.8125,
+          "nominal_observation_coverage": 0.8125,
+          "calibrated_observation_coverage": 0.9921875,
+          "calibrated_width": 18.930875161957957
+        },
+        {
+          "seed": 610,
+          "rmse": 2.255001922825645,
+          "mae": 1.5968816854693189,
+          "maximum_error": 7.488647911408975,
+          "r2": 0.8030979877975926,
+          "nominal_latent_coverage": 0.953125,
+          "nominal_observation_coverage": 0.953125,
+          "calibrated_observation_coverage": 0.9140625,
+          "calibrated_width": 8.671455228073842
+        },
+        {
+          "seed": 811,
+          "rmse": 2.218357161521317,
+          "mae": 1.6718355971927323,
+          "maximum_error": 6.55877647861848,
+          "r2": 0.8028674804712865,
+          "nominal_latent_coverage": 0.8984375,
+          "nominal_observation_coverage": 0.8984375,
+          "calibrated_observation_coverage": 0.9609375,
+          "calibrated_width": 9.368405375348011
+        },
+        {
+          "seed": 934,
+          "rmse": 4.326766359707689,
+          "mae": 3.3038530515882005,
+          "maximum_error": 11.02510026316402,
+          "r2": 0.26597906799785553,
+          "nominal_latent_coverage": 0.7421875,
+          "nominal_observation_coverage": 0.7421875,
+          "calibrated_observation_coverage": 0.875,
+          "calibrated_width": 15.087117515646387
+        },
+        {
+          "seed": 1337,
+          "rmse": 2.404348116927687,
+          "mae": 1.9372825866015067,
+          "maximum_error": 6.450762983012401,
+          "r2": 0.707833445057269,
+          "nominal_latent_coverage": 0.84375,
+          "nominal_observation_coverage": 0.84375,
+          "calibrated_observation_coverage": 0.953125,
+          "calibrated_width": 9.670964941535157
+        }
+      ],
+      "summary": {
+        "rmse": {
+          "median": 2.3296750198766656,
+          "minimum": 1.5155851503487967,
+          "maximum": 4.326766359707689,
+          "bootstrap_median_95": [
+            2.1406925309906595,
+            3.023652612116261
+          ]
+        },
+        "mae": {
+          "median": 1.8045590918971195,
+          "minimum": 1.134468796409289,
+          "maximum": 3.3038530515882005,
+          "bootstrap_median_95": [
+            1.4708533672679964,
+            2.3295029595122934
+          ]
+        },
+        "maximum_error": {
+          "median": 7.49460970606998,
+          "minimum": 5.706080282505257,
+          "maximum": 15.161550230648368,
+          "bootstrap_median_95": [
+            6.450762983012401,
+            11.02510026316402
+          ]
+        },
+        "r2": {
+          "median": 0.7571464349954614,
+          "minimum": 0.26597906799785553,
+          "maximum": 0.8932570496500931,
+          "bootstrap_median_95": [
+            0.5456410794219793,
+            0.8183112172394871
+          ]
+        },
+        "nominal_latent_coverage": {
+          "median": 0.828125,
+          "minimum": 0.671875,
+          "maximum": 0.9921875,
+          "bootstrap_median_95": [
+            0.71875,
+            0.953125
+          ]
+        },
+        "nominal_observation_coverage": {
+          "median": 0.828125,
+          "minimum": 0.671875,
+          "maximum": 0.9921875,
+          "bootstrap_median_95": [
+            0.71875,
+            0.953125
+          ]
+        },
+        "calibrated_observation_coverage": {
+          "median": 0.9453125,
+          "minimum": 0.875,
+          "maximum": 0.9921875,
+          "bootstrap_median_95": [
+            0.9140625,
+            0.9609375
+          ]
+        },
+        "calibrated_width": {
+          "median": 9.606712849020665,
+          "minimum": 6.323587855128565,
+          "maximum": 18.930875161957957,
+          "bootstrap_median_95": [
+            8.671455228073842,
+            15.087117515646387
+          ]
+        }
+      }
+    },
+    "heteroscedastic_optimized": {
+      "method": "optimized",
+      "high": 24,
+      "calibration": 64,
+      "low": 0,
+      "test": 128,
+      "runs": [
+        {
+          "seed": 17,
+          "rmse": 0.07789195139304197,
+          "mae": 0.055948157462471414,
+          "maximum_error": 0.343205326706592,
+          "r2": 0.9874270287069815,
+          "nominal_latent_coverage": 0.7109375,
+          "nominal_observation_coverage": 0.7734375,
+          "calibrated_observation_coverage": 0.890625,
+          "calibrated_width": 0.500599853704176
+        },
+        {
+          "seed": 91,
+          "rmse": 0.08774700780783179,
+          "mae": 0.0579726517273303,
+          "maximum_error": 0.34744314968580553,
+          "r2": 0.9850887854658891,
+          "nominal_latent_coverage": 0.8984375,
+          "nominal_observation_coverage": 0.875,
+          "calibrated_observation_coverage": 0.84375,
+          "calibrated_width": 0.4647882766761524
+        },
+        {
+          "seed": 130,
+          "rmse": 0.1496419451118937,
+          "mae": 0.07977270955772016,
+          "maximum_error": 0.7161289969011448,
+          "r2": 0.9531113424259445,
+          "nominal_latent_coverage": 0.7421875,
+          "nominal_observation_coverage": 0.875,
+          "calibrated_observation_coverage": 0.921875,
+          "calibrated_width": 0.625712898154783
+        },
+        {
+          "seed": 513,
+          "rmse": 0.04901685524021109,
+          "mae": 0.03442204472795157,
+          "maximum_error": 0.13671551723324962,
+          "r2": 0.9947928005013245,
+          "nominal_latent_coverage": 1.0,
+          "nominal_observation_coverage": 0.859375,
+          "calibrated_observation_coverage": 0.9375,
+          "calibrated_width": 0.5494581954731981
+        },
+        {
+          "seed": 610,
+          "rmse": 0.0575766396707852,
+          "mae": 0.044112622748381396,
+          "maximum_error": 0.11845372574022373,
+          "r2": 0.9922970787524772,
+          "nominal_latent_coverage": 1.0,
+          "nominal_observation_coverage": 0.953125,
+          "calibrated_observation_coverage": 0.9453125,
+          "calibrated_width": 0.5691075011092018
+        },
+        {
+          "seed": 811,
+          "rmse": 0.09265792564805526,
+          "mae": 0.06482352328088342,
+          "maximum_error": 0.21214679951324467,
+          "r2": 0.9835256664469234,
+          "nominal_latent_coverage": 0.8046875,
+          "nominal_observation_coverage": 0.9375,
+          "calibrated_observation_coverage": 0.9453125,
+          "calibrated_width": 0.7038241161132492
+        },
+        {
+          "seed": 934,
+          "rmse": 0.09222529946219131,
+          "mae": 0.07299640214909978,
+          "maximum_error": 0.17392717393557655,
+          "r2": 0.9833351835005811,
+          "nominal_latent_coverage": 1.0,
+          "nominal_observation_coverage": 0.96875,
+          "calibrated_observation_coverage": 0.9375,
+          "calibrated_width": 0.7161383246234845
+        },
+        {
+          "seed": 1337,
+          "rmse": 0.06061128071367762,
+          "mae": 0.04765835539649687,
+          "maximum_error": 0.12185234185430621,
+          "r2": 0.9929449692437574,
+          "nominal_latent_coverage": 1.0,
+          "nominal_observation_coverage": 0.9765625,
+          "calibrated_observation_coverage": 0.9296875,
+          "calibrated_width": 0.5086486468397426
+        }
+      ],
+      "summary": {
+        "rmse": {
+          "median": 0.08281947960043688,
+          "minimum": 0.04901685524021109,
+          "maximum": 0.1496419451118937,
+          "bootstrap_median_95": [
+            0.0575766396707852,
+            0.09265792564805526
+          ]
+        },
+        "mae": {
+          "median": 0.05696040459490086,
+          "minimum": 0.03442204472795157,
+          "maximum": 0.07977270955772016,
+          "bootstrap_median_95": [
+            0.044112622748381396,
+            0.07299640214909978
+          ]
+        },
+        "maximum_error": {
+          "median": 0.1930369867244106,
+          "minimum": 0.11845372574022373,
+          "maximum": 0.7161289969011448,
+          "bootstrap_median_95": [
+            0.12185234185430621,
+            0.34744314968580553
+          ]
+        },
+        "r2": {
+          "median": 0.9862579070864352,
+          "minimum": 0.9531113424259445,
+          "maximum": 0.9947928005013245,
+          "bootstrap_median_95": [
+            0.9833351835005811,
+            0.9929449692437574
+          ]
+        },
+        "nominal_latent_coverage": {
+          "median": 0.94921875,
+          "minimum": 0.7109375,
+          "maximum": 1.0,
+          "bootstrap_median_95": [
+            0.7421875,
+            1.0
+          ]
+        },
+        "nominal_observation_coverage": {
+          "median": 0.90625,
+          "minimum": 0.7734375,
+          "maximum": 0.9765625,
+          "bootstrap_median_95": [
+            0.859375,
+            0.96875
+          ]
+        },
+        "calibrated_observation_coverage": {
+          "median": 0.93359375,
+          "minimum": 0.84375,
+          "maximum": 0.9453125,
+          "bootstrap_median_95": [
+            0.890625,
+            0.9453125
+          ]
+        },
+        "calibrated_width": {
+          "median": 0.5592828482912,
+          "minimum": 0.4647882766761524,
+          "maximum": 0.7161383246234845,
+          "bootstrap_median_95": [
+            0.500599853704176,
+            0.7038241161132492
+          ]
+        }
+      }
+    },
+    "jump_optimized": {
+      "method": "optimized",
+      "high": 24,
+      "calibration": 64,
+      "low": 0,
+      "test": 128,
+      "runs": [
+        {
+          "seed": 17,
+          "rmse": 0.15630103577708981,
+          "mae": 0.09246381013564595,
+          "maximum_error": 0.5040567406763498,
+          "r2": 0.9533419469016535,
+          "nominal_latent_coverage": 0.8359375,
+          "nominal_observation_coverage": 0.953125,
+          "calibrated_observation_coverage": 0.921875,
+          "calibrated_width": 0.7370612129102254
+        },
+        {
+          "seed": 91,
+          "rmse": 0.20939979662148117,
+          "mae": 0.11883395316026654,
+          "maximum_error": 0.7136632954428076,
+          "r2": 0.9249725984124438,
+          "nominal_latent_coverage": 0.9296875,
+          "nominal_observation_coverage": 0.9296875,
+          "calibrated_observation_coverage": 0.9765625,
+          "calibrated_width": 1.1013964662130826
+        },
+        {
+          "seed": 130,
+          "rmse": 0.18050632740196573,
+          "mae": 0.12075833645964751,
+          "maximum_error": 0.5981328250135669,
+          "r2": 0.941184886603909,
+          "nominal_latent_coverage": 0.8515625,
+          "nominal_observation_coverage": 0.9609375,
+          "calibrated_observation_coverage": 0.921875,
+          "calibrated_width": 0.7565709396690035
+        },
+        {
+          "seed": 513,
+          "rmse": 0.14280876736383552,
+          "mae": 0.0767114203142519,
+          "maximum_error": 0.6084825498618236,
+          "r2": 0.9617133963793486,
+          "nominal_latent_coverage": 0.859375,
+          "nominal_observation_coverage": 0.8984375,
+          "calibrated_observation_coverage": 0.84375,
+          "calibrated_width": 0.3001456580388422
+        },
+        {
+          "seed": 610,
+          "rmse": 0.30901467916765857,
+          "mae": 0.1189980733980112,
+          "maximum_error": 0.9959306645979509,
+          "r2": 0.8369453354580569,
+          "nominal_latent_coverage": 0.7109375,
+          "nominal_observation_coverage": 0.71875,
+          "calibrated_observation_coverage": 0.8984375,
+          "calibrated_width": 1.3805477545602622
+        },
+        {
+          "seed": 811,
+          "rmse": 0.08421719261613521,
+          "mae": 0.05185585061254891,
+          "maximum_error": 0.38402670827591245,
+          "r2": 0.9879908135328713,
+          "nominal_latent_coverage": 0.9375,
+          "nominal_observation_coverage": 0.9765625,
+          "calibrated_observation_coverage": 0.96875,
+          "calibrated_width": 0.4563682475859101
+        },
+        {
+          "seed": 934,
+          "rmse": 0.12800659788676882,
+          "mae": 0.047414293274754785,
+          "maximum_error": 0.8609226478061959,
+          "r2": 0.971605381591227,
+          "nominal_latent_coverage": 0.875,
+          "nominal_observation_coverage": 0.90625,
+          "calibrated_observation_coverage": 1.0,
+          "calibrated_width": 1.8214533634487924
+        },
+        {
+          "seed": 1337,
+          "rmse": 0.240290300702304,
+          "mae": 0.15332471156986704,
+          "maximum_error": 0.5842063445200139,
+          "r2": 0.9017086731021621,
+          "nominal_latent_coverage": 0.7421875,
+          "nominal_observation_coverage": 0.8203125,
+          "calibrated_observation_coverage": 0.9296875,
+          "calibrated_width": 1.146007418396716
+        }
+      ],
+      "summary": {
+        "rmse": {
+          "median": 0.1684036815895278,
+          "minimum": 0.08421719261613521,
+          "maximum": 0.30901467916765857,
+          "bootstrap_median_95": [
+            0.12800659788676882,
+            0.240290300702304
+          ]
+        },
+        "mae": {
+          "median": 0.10564888164795624,
+          "minimum": 0.047414293274754785,
+          "maximum": 0.15332471156986704,
+          "bootstrap_median_95": [
+            0.05185585061254891,
+            0.12075833645964751
+          ]
+        },
+        "maximum_error": {
+          "median": 0.6033076874376953,
+          "minimum": 0.38402670827591245,
+          "maximum": 0.9959306645979509,
+          "bootstrap_median_95": [
+            0.5040567406763498,
+            0.8609226478061959
+          ]
+        },
+        "r2": {
+          "median": 0.9472634167527813,
+          "minimum": 0.8369453354580569,
+          "maximum": 0.9879908135328713,
+          "bootstrap_median_95": [
+            0.9017086731021621,
+            0.971605381591227
+          ]
+        },
+        "nominal_latent_coverage": {
+          "median": 0.85546875,
+          "minimum": 0.7109375,
+          "maximum": 0.9375,
+          "bootstrap_median_95": [
+            0.7421875,
+            0.9296875
+          ]
+        },
+        "nominal_observation_coverage": {
+          "median": 0.91796875,
+          "minimum": 0.71875,
+          "maximum": 0.9765625,
+          "bootstrap_median_95": [
+            0.8203125,
+            0.9609375
+          ]
+        },
+        "calibrated_observation_coverage": {
+          "median": 0.92578125,
+          "minimum": 0.84375,
+          "maximum": 1.0,
+          "bootstrap_median_95": [
+            0.8984375,
+            0.9765625
+          ]
+        },
+        "calibrated_width": {
+          "median": 0.928983702941043,
+          "minimum": 0.3001456580388422,
+          "maximum": 1.8214533634487924,
+          "bootstrap_median_95": [
+            0.4563682475859101,
+            1.3805477545602622
           ]
         }
       }
@@ -2621,9 +3482,9 @@
       }
     ]
   },
-  "wall_seconds": 0.40284153899847297,
-  "driver_cpu_seconds": 0.33671358500000004,
-  "driver_peak_rss_kib": 54704,
-  "example_peak_rss_kib": 49824,
-  "example_cpu_seconds": 0.06579299999999999
+  "wall_seconds": 0.718593712999791,
+  "driver_cpu_seconds": 0.6432315209999999,
+  "driver_peak_rss_kib": 54828,
+  "example_peak_rss_kib": 49864,
+  "example_cpu_seconds": 0.07564499999999999
 }

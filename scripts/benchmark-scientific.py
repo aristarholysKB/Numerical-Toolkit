@@ -61,7 +61,10 @@ def surrogates(study):
              "jump": (1, lambda x: x[0] + (x[0] >= .43)),
              "multifidelity": (1, lambda x: forrester(x[0]))}
     result = {}
-    for name, (dimensions, f) in cases.items():
+    panels = [(name, "multifidelity" if name == "multifidelity" else "global") for name in cases]
+    panels += [(name, "optimized") for name in cases if name != "multifidelity"]
+    for name, method in panels:
+        dimensions, f = cases[name]
         runs = []
         for seed in SEEDS:
             rng = np.random.default_rng(seed)
@@ -70,7 +73,6 @@ def surrogates(study):
             target = f(q.T)
             if name == "heteroscedastic":
                 y += rng.normal(0, .01 + .2*x[:, 0])
-            method = "multifidelity" if name == "multifidelity" else "global"
             spec = dict(kind="ahgp", queries=q.tolist(), options=dict(methods=[method]),
                         samples=[dict(point=p.tolist(), value=float(v)) for p, v in zip(x, y)])
             if name == "multifidelity":
@@ -104,7 +106,9 @@ def surrogates(study):
                              nominal_observation_coverage=report["verification"]["nominal_observation_coverage"],
                              calibrated_observation_coverage=float(hit),
                              calibrated_width=report["verification"]["calibrated_width"]))
-        result[name] = dict(high=24, calibration=64, low=48 if name == "multifidelity" else 0, test=128,
+        key = name + "_optimized" if method == "optimized" else name
+        result[key] = dict(method=method, high=24, calibration=64,
+                           low=48 if name == "multifidelity" else 0, test=128,
                             runs=runs, summary={m: summarize([r[m] for r in runs])
                                                 for m in runs[0] if m != "seed"})
     return result
@@ -218,7 +222,7 @@ def main():
                       example_cpu_seconds=child.ru_utime+child.ru_stime)
     args.output.parent.mkdir(exist_ok=True, parents=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False)+"\n", encoding="utf-8")
-    print("Validated 88 matched optimization runs, 48 surrogate holdouts and 9 field integrals.")
+    print("Validated 88 matched optimization runs, 88 surrogate fits on 48 holdouts and 9 field integrals.")
 
 
 if __name__ == "__main__":

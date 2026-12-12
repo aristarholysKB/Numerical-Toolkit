@@ -74,7 +74,7 @@ Each row uses the workload and reference shown. Follow the version links for the
 | [1.9.0](docs/PROJECTS.md) | Five Poisson levels through CLI and Python SDK, followed by project import | 1.8.0 selected integral 0.636491938067939 | Zero numerical difference. Six reports and the SVG reproduced byte for byte |
 | [2.0.0](benchmarks/workflow-2.0/results.json) | Constrained Schaffer, NSGA-II, 48 evaluations per seed | 1.9.0, population 32, eight seeds | Identical ordered Pareto fronts in all eight runs. Median IGD 0.05726, bootstrap 95% interval 0.05384–0.06415 |
 
-The [2.0 scientific benchmarks](docs/SCIENTIFIC_BENCHMARKS.md) cover 88 paired optimizer runs, 48 independent prediction tests and nine engineering integrals. The small global GP fit on Ishigami had median R² of −0.529. Separate calibration improved observation coverage but left wide intervals. [Seed-level measurements](benchmarks/workflow-2.0/scientific.json)
+The [2.0 scientific benchmarks](docs/SCIENTIFIC_BENCHMARKS.md) cover 88 paired optimizer runs, 48 independent prediction tests and nine engineering integrals. On Ishigami, fitting the GP covariance on the same 24 training points raised median R² from −0.529 to 0.446. Calibrated intervals remained wide. [Seed-level measurements](benchmarks/workflow-2.0/scientific.json)
 
 The 1.4.0 and 1.4.1 timings include command startup on Linux x86-64, AMD EPYC 9V74, four permitted workers and Rust 1.94.0 release builds. The 1.4.1 comparison includes fitting and serialization. Smaller errors and IGD indicate closer agreement with the reference. [Reproduction guide](docs/REPRODUCIBILITY.md)
 

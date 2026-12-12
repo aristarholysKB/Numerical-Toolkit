@@ -47,7 +47,7 @@ These are representative members of three problem families. ZDT1 still shows sub
 
 ## Prediction and uncertainty
 
-Each of 48 runs uses independent uniform coordinates for 24 fitting observations, 64 calibration observations and 128 final observations. The global GP uses its default fixed RBF length. Forrester with two fidelities also uses 48 cheap observations from 0.5 f(x) + 10(x − 0.5) − 5. Its extra data matter when comparing cost. The noisy sine uses independent Gaussian noise with standard deviation 0.01 + 0.2x. Prediction errors there use the noiseless signal, while both interval columns use fresh noisy observations. Calibration uses held-out absolute residuals and the finite-sample 95% order statistic. The script checks the reported coverage against the returned intervals point by point.
+The 48 holdout designs use independent uniform coordinates for 24 fitting observations, 64 calibration observations and 128 final observations. The global GP uses its default fixed RBF length. Forrester with two fidelities also uses 48 cheap observations from 0.5 f(x) + 10(x − 0.5) − 5. Its extra data matter when comparing cost. The noisy sine uses independent Gaussian noise with standard deviation 0.01 + 0.2x. Prediction errors there use the noiseless signal, while both interval columns use fresh noisy observations. Calibration uses held-out absolute residuals and the finite-sample 95% order statistic. The script checks the reported coverage against the returned intervals point by point.
 
 | Case | RMSE | R² | Nominal observation coverage | Calibrated coverage | Calibrated width |
 |---|---:|---:|---:|---:|---:|
@@ -59,6 +59,20 @@ Each of 48 runs uses independent uniform coordinates for 24 fitting observations
 | Forrester with two fidelities | 0.16986 | 0.99779 | 1.56% | 98.05% | 0.58176 |
 
 The fixed-kernel model is overconfident in several cases. The negative median R² on Ishigami means a constant test-set mean had lower squared error in at least half the runs. Wide calibrated intervals can restore marginal coverage while leaving a poor predictor. Check interval width and out-of-sample errors before spending a solver budget on model recommendations. This result particularly limits the automatic global GP choice with small designs.
+
+### Fitting the covariance on the same samples
+
+A second pass reused the exact training, calibration and evaluation points on all five single-fidelity cases. It enabled the existing `optimized` method, which tunes covariance parameters by likelihood using training data alone. Together the two passes include 88 fits. No extra response calls were made for the second fit of each dataset. These are medians over the same eight seeds. The table retains interval width because high coverage can result from intervals that are too broad for the application.
+
+| Case | Optimized RMSE | Optimized R² | Nominal coverage | Calibrated coverage | Calibrated width |
+|---|---:|---:|---:|---:|---:|
+| Forrester | 0.03138 | 0.99995 | 93.36% | 96.09% | 0.09052 |
+| Ishigami | 2.79149 | 0.44589 | 88.28% | 94.53% | 13.03355 |
+| Friedman 1 | 2.32968 | 0.75715 | 82.81% | 94.53% | 9.60671 |
+| Heteroscedastic sine | 0.08282 | 0.98626 | 90.63% | 93.36% | 0.55928 |
+| Discontinuity | 0.16840 | 0.94726 | 91.80% | 92.58% | 0.92898 |
+
+Median RMSE fell in all five cases. Coverage still varied by case. The workflow accepts `"strategy": {"model": "optimized"}` for a manual trial. Fitting requires extra factorization work. This comparison holds the response budget fixed and does not measure total adaptive search cost. The default selector remains unchanged pending timing across problem sizes and independent end-to-end trials.
 
 ## Linear systems and engineering checks
 
