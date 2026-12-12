@@ -4,6 +4,8 @@ mod adaptive_pareto;
 mod advanced;
 mod comparison;
 pub mod curve;
+mod discover;
+mod inverse;
 mod operating;
 mod pareto;
 mod prediction;
@@ -29,6 +31,8 @@ use std::{
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Study {
+    Discover(Box<discover::Job>),
+    Calibrate(Box<inverse::Job>),
     Uncertainty(Box<uncertainty::Job>),
     AdaptivePareto(Box<adaptive_pareto::Job>),
     OperatingPoint(Box<operating::Job>),
@@ -284,6 +288,8 @@ fn run(
     progress: &dyn Fn(&str),
 ) -> Result<(Value, bool)> {
     let quantity = match &job {
+        Study::Discover(spec) => return spec.run(&cancel),
+        Study::Calibrate(spec) => return spec.run(workspace, profile, cancel),
         Study::Uncertainty(spec) => return spec.run(workspace, profile, cancel),
         Study::AdaptivePareto(spec) => return spec.run(workspace, profile, cancel, progress),
         Study::OperatingPoint(spec) => return spec.run(workspace, profile, cancel, progress),

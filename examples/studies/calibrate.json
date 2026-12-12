@@ -1,0 +1,160 @@
+{
+  "kind": "calibrate",
+  "model": {
+    "kind": "cooling"
+  },
+  "parameters": {
+    "ambient": {
+      "bounds": [
+        0,
+        50
+      ],
+      "initial": 18
+    },
+    "initial": {
+      "bounds": [
+        55,
+        150
+      ],
+      "initial": 85
+    },
+    "rate": {
+      "bounds": [
+        0.01,
+        2
+      ],
+      "initial": 0.4
+    }
+  },
+  "times": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10
+  ],
+  "interpolation": "linear",
+  "measurements": [
+    {
+      "output": "temperature",
+      "time": 0,
+      "value": 100.0,
+      "sigma": 0.2
+    },
+    {
+      "output": "slope",
+      "time": 0,
+      "value": -40.0,
+      "sigma": 0.4
+    },
+    {
+      "output": "temperature",
+      "time": 0.5,
+      "value": 82.30406264571239,
+      "sigma": 0.2
+    },
+    {
+      "output": "temperature",
+      "time": 1,
+      "value": 68.52245277701067,
+      "sigma": 0.2
+    },
+    {
+      "output": "slope",
+      "time": 1,
+      "value": -24.261226388505335,
+      "sigma": 0.4
+    },
+    {
+      "output": "temperature",
+      "time": 1.5,
+      "value": null,
+      "sigma": 0.2
+    },
+    {
+      "output": "temperature",
+      "time": 2,
+      "value": 49.43035529371539,
+      "sigma": 0.2
+    },
+    {
+      "output": "slope",
+      "time": 2,
+      "value": -14.715177646857693,
+      "sigma": 0.4
+    },
+    {
+      "output": "temperature",
+      "time": 3,
+      "value": 37.850412811874385,
+      "sigma": 0.2
+    },
+    {
+      "output": "temperature",
+      "time": 4,
+      "value": 30.826822658929018,
+      "sigma": 0.2
+    },
+    {
+      "output": "slope",
+      "time": 4,
+      "value": -5.413411329464508,
+      "sigma": 0.4
+    },
+    {
+      "output": "temperature",
+      "time": 5,
+      "value": 26.566799889911906,
+      "sigma": 0.2
+    },
+    {
+      "output": "temperature",
+      "time": 6,
+      "value": 23.982965469429114,
+      "sigma": 0.2
+    },
+    {
+      "output": "slope",
+      "time": 6,
+      "value": -1.9914827347145578,
+      "sigma": 0.4
+    },
+    {
+      "output": "temperature",
+      "time": 8,
+      "value": 21.465251111098734,
+      "sigma": 0.2
+    },
+    {
+      "output": "temperature",
+      "time": 10,
+      "value": 20.539035759926836,
+      "sigma": 0.2
+    },
+    {
+      "output": "slope",
+      "time": 10,
+      "value": -0.2695178799634187,
+      "sigma": 0.4
+    },
+    {
+      "output": "temperature",
+      "time": 2.5,
+      "value": 42.92038374881521,
+      "sigma": 0.25,
+      "holdout": true
+    }
+  ],
+  "settings": {
+    "method": "levenberg_marquardt",
+    "max_iterations": 60,
+    "tolerance": 1e-08,
+    "max_evaluations": 600
+  }
+}

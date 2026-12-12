@@ -35,6 +35,8 @@
                 "nsga2",
                 "adaptive_pareto",
                 "uncertainty",
+                "calibrate",
+                "discover",
                 "optimize",
                 "uniform",
                 "adaptive",

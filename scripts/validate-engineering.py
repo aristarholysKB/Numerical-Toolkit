@@ -52,7 +52,8 @@ def test_solver(control):
             time.sleep(.02)
     if (control/"fail").exists():
         sys.exit(7)
-    outputs={"y":{"value":2*x+3,"unit":"degC"}}
+    t=req["parameters"].get("time",{}).get("value",0)
+    outputs={"y":{"value":2*x+3+t,"unit":"degC"}}
     if (control/"pareto").exists():
         outputs["z"]={"value":(x-2)**2,"unit":"K"}
     write(Path("result.json"), {"outputs":outputs,
@@ -158,6 +159,16 @@ def test_recovery(binary, work):
     assert failed_adaptive["stop"]=="solver_error" and not failed_adaptive["confirmed_front"]
     assert failed_adaptive["attempts"][0]["wall_seconds"]>0
     fail.unlink()
+    (work/"pareto").unlink()
+    cfg.update(inputs={"x":"W","time":"s"}, outputs={"y":"degC"})
+    write(profile,cfg)
+    inverse={"kind":"calibrate","model":{"kind":"external","time_input":"time"},
+             "parameters":{"x":{"bounds":[0,10],"initial":1}},"times":[0,1],"interpolation":"linear",
+             "measurements":[{"output":"y","time":t,"value":11+t,"sigma":.1} for t in (.2,.7)],
+             "settings":{"method":"gauss_newton","tolerance":1e-7,"max_iterations":4,"max_evaluations":20}}
+    calibrated=run(binary,inverse,work,profile)
+    assert abs(calibrated["estimates"]["x"]-4)<1e-8 and calibrated["solver_calls"]>0
+    assert run(binary,inverse,work,profile)["solver_calls"]==0
     return {"source":"deterministic_external_test_solver","analytic_root":10,"observed_root":report["operating_point"]["x"],
             "reused_endpoints":[4,14],"calls_after_recovery":1,"checkpoint_collision_detected":True,
             "resume_after_interrupt":True,"failure_preserved_bracket":failed["last_bracket"]}
