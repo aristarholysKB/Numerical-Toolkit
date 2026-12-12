@@ -56,13 +56,13 @@ fn send(mut out: impl Write, value: &impl Serialize) -> Result<()> {
 fn execute(task: Task, stop: Arc<AtomicBool>) -> Result<Value> {
     let workspace =
         std::env::temp_dir().join(format!("ntk-worker-{:032x}", rand::random::<u128>()));
-    let mut directory = fs::DirBuilder::new();
     #[cfg(unix)]
     {
         use std::os::unix::fs::DirBuilderExt;
-        directory.mode(0o700);
+        fs::DirBuilder::new().mode(0o700).create(&workspace)?;
     }
-    directory.create(&workspace)?;
+    #[cfg(not(unix))]
+    fs::create_dir(&workspace)?;
     let result = (|| -> Result<Value> {
         match task {
             Task::Study { job } => {

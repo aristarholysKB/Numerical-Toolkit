@@ -99,3 +99,7 @@ The new `workflow` study composes scalar and Pareto domains, an optional configu
 ## 2.0.0 · interface and replay
 
 Added the desktop preset and Python helper and kept the v1 envelope. The first release run passed 119 tests in each profile, documentation, formatting, strict Clippy, both feature checks and all Linux portable validators. Linux GUI startup, window visibility and workspace SQLite passed under Xvfb after the first display connection failed. The new 48-call search reproduced all eight ordered NSGA-II fronts from the 1.9.0 kit. Median IGD was 0.05726. The synthetic heater served both repeated requests from cache and rejected incompatible units. The first MinGW build exposed a Unix-only mutation warning in the CLI worker. Next, rebuild Windows after removing the warning, check the ZIP and finish the scientific coverage inventory.
+
+## 2.0.0 · portable startup
+
+The Windows cross-build with Rust 1.94.0 and MinGW GCC 14 passed strict cross-target Clippy. The worker now creates its directory with Unix mode 0700 only on Unix and uses the platform default on Windows. The extracted ZIP ran under Wine 10 and Xvfb with no developer tools on the application path. Both executables returned their versions. The offline workflow, visible desktop window and workspace SQLite integrity passed. This checks compatibility under Wine. Native Windows and real engineering providers remain on the external checklist. Next, finish the scientific panel, repeat the gates and package the final documentation.

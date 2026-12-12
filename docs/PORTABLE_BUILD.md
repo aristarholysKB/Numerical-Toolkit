@@ -2,6 +2,8 @@
 
 The kit contains the native GUI, CLI, SDK, headers, Python wrapper, examples, solver profiles, studies, English manuals and benchmark data. SQLite is linked into the executable. Rust, Java and Python are unnecessary for standalone numerical runs. External solvers retain their own installation and license requirements.
 
+Use the version in the workspace manifest. Local development packages and hashes are produced outside Git. A published asset requires a separate authorized release. For the 2.0.0 configuration check, run `python3 scripts/validate-workflow.py --kit /path/to/extracted-kit` on the build workstation. The packaged application itself has no Python dependency.
+
 ## Linux x86_64
 
 Use stable Rust, a system C compiler, pkg-config, X11/Wayland and OpenGL libraries required by eframe/glutin/winit. The packager needs Bash, GNU coreutils, file and tar. Build and verify with the project lockfile.
