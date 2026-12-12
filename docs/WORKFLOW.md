@@ -1,6 +1,6 @@
 # Unified experiments in NTK 2.0.0
 
-This development build accepts `kind = "workflow"` through the study command, desktop and SDK. The example runs offline and needs no solver installation. From the extracted 2.0.0 kit, run
+NTK 2.0.0 accepts `kind = "workflow"` through the study command, desktop and SDK. The example runs offline and needs no solver installation. From the extracted 2.0.0 kit, run
 
 ```sh
 ./ntk-cli study --job examples/studies/workflow.json --workspace runs

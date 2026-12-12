@@ -1,4 +1,4 @@
-# Numerical Toolkit 2.0.0 · Development build
+# Numerical Toolkit 2.0.0
 
 Extract this directory in full to a writable location. On Windows run `ntk.exe`. In a Linux graphical session run `./ntk`. The GUI requires OpenGL. The portable kit includes SQLite, the CLI, the SDK library and examples. A native application or Python client can use the SDK. Standalone numerical studies and the supplied test heater run offline.
 

@@ -2,17 +2,24 @@
 
 Numerical Toolkit (NTK) is a portable Rust application for engineering parameter studies. It searches for measured operating points, compares surrogate models and optimizes competing objectives. The desktop app, CLI and C/Python SDK share the same study engine. A solver profile connects an installed engineering program to NTK. The bundled analytical heater works offline.
 
-**Download 1.3.0.** Extract the archive into a writable directory. On Windows, double-click `ntk.exe`. On Linux, run `./ntk` in a graphical session. The desktop uses OpenGL. The portable kit includes the command-line application and runs without installing Rust or Python. [Windows x64 ZIP](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.3.0/ntk-1.3.0-windows-x64.zip) · [Linux x64 TAR.GZ](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.3.0/ntk-1.3.0-linux-x64.tar.gz) · [SHA-256 checksums](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.3.0/SHA256SUMS)
+## Download NTK 2.0.0
 
-Earlier portable kits remain available. [1.2.0 release](https://github.com/AristarhK/Numerical-Toolkit/releases/tag/v1.2.0) · [1.0.0 release](https://github.com/AristarhK/Numerical-Toolkit/releases/tag/v1.0.0)
+| Platform | Portable application | Verify SHA-256 |
+|---|---|---|
+| Windows x64 | [Download ZIP](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v2.0.0/ntk-2.0.0-windows-x64.zip) | [Windows checksum](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v2.0.0/ntk-2.0.0-windows-x64.zip.sha256) |
+| Linux x64 | [Download TAR.GZ](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v2.0.0/ntk-2.0.0-linux-x64.tar.gz) | [Linux checksum](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v2.0.0/ntk-2.0.0-linux-x64.tar.gz.sha256) |
 
-**Development build 2.0.0.** The [unified workflow](docs/WORKFLOW.md) can screen parameters, fit response models, optimize, propagate uncertainty and verify proposed designs. Run `ntk-cli study --job examples/studies/workflow.json` from the 2.0.0 kit or select **Unified workflow** on the desktop. [Benchmark results by version](#benchmarks-by-version)
+Extract the entire archive to a writable folder. On Windows, double-click `ntk.exe`. On Linux, run `./ntk` in a graphical session. The desktop uses OpenGL. The applications run without installing Rust, Python or development tools. [Release notes and all downloads](https://github.com/aristarholysKB/Numerical-Toolkit/releases/tag/v2.0.0) · [SHA256SUMS](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v2.0.0/SHA256SUMS)
+
+Earlier portable releases remain available. [1.3.0](https://github.com/aristarholysKB/Numerical-Toolkit/releases/tag/v1.3.0) · [1.2.0](https://github.com/aristarholysKB/Numerical-Toolkit/releases/tag/v1.2.0) · [1.0.0](https://github.com/aristarholysKB/Numerical-Toolkit/releases/tag/v1.0.0)
+
+The [unified workflow](docs/WORKFLOW.md) can screen parameters, fit response models, optimize, propagate uncertainty and verify proposed designs. Run `ntk-cli study --job examples/studies/workflow.json` from the 2.0.0 kit or select **Unified workflow** on the desktop. [Benchmark results by version](#benchmarks-by-version)
 
 For source builds, see the [development state](DEVELOPMENT_STATE.md), [supervised batch guide](docs/RELIABLE_EXECUTION.md) and [validation checklist](docs/VALIDATION_EXTERNAL.md).
 
-## Fit a table with 1.3
+## Fit a table
 
-From a 1.3 portable kit, fit both rate columns, evaluate at 15.5 eV and open the resulting offline chart. In a source checkout use `cargo run --locked -p ntk-cli -- approx …` with the same arguments.
+From the portable kit, fit both rate columns, evaluate at 15.5 eV and open the resulting offline chart. In a source checkout use `cargo run --locked -p ntk-cli -- approx …` with the same arguments.
 
 ```sh
 ./ntk-cli approx examples/approx/rates.csv --all --at 15.5 --plot --plot-file rates.html --output rates.json
@@ -49,14 +56,14 @@ The archives include a native x64 library, C header, Python ctypes module, schem
 
 | Platform | Archive | SHA-256 file |
 |---|---|---|
-| Windows x64 | [ZIP](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.0.0/ntk-1.0.0-windows-x64.zip) | [Windows checksum](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.0.0/ntk-1.0.0-windows-x64.zip.sha256) |
-| Linux x86_64 | [TAR.GZ](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.0.0/ntk-1.0.0-linux-x86_64.tar.gz) | [Linux checksum](https://github.com/AristarhK/Numerical-Toolkit/releases/download/v1.0.0/ntk-1.0.0-linux-x86_64.tar.gz.sha256) |
+| Windows x64 | [ZIP](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v1.0.0/ntk-1.0.0-windows-x64.zip) | [Windows checksum](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v1.0.0/ntk-1.0.0-windows-x64.zip.sha256) |
+| Linux x86_64 | [TAR.GZ](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v1.0.0/ntk-1.0.0-linux-x86_64.tar.gz) | [Linux checksum](https://github.com/aristarholysKB/Numerical-Toolkit/releases/download/v1.0.0/ntk-1.0.0-linux-x86_64.tar.gz.sha256) |
 
 Save both files in the same folder. On Windows, run `Get-FileHash .\ntk-1.0.0-windows-x64.zip -Algorithm SHA256` in PowerShell and compare the result with the first value in the checksum file. Extract the ZIP and open `ntk.exe`. On Linux, run `sha256sum -c ntk-1.0.0-linux-x86_64.tar.gz.sha256` before extracting the archive.
 
 ## Benchmarks by version
 
-Each row uses the workload and reference shown. Follow the version links for the data, including regressions. All solver timings below come from synthetic fixtures. The busbar comparison uses archived observations. Versions from 1.4.0 onward are local development.
+Each row uses the workload and reference shown. Follow the version links for the data, including regressions. All solver timings below come from synthetic fixtures. The busbar comparison uses archived observations. Versions 1.4.0 through 1.9.0 are development milestones included in 2.0.0.
 
 | Version | Workload | Reference | NTK result |
 |---|---|---|---|

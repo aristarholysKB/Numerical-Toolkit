@@ -110,7 +110,7 @@ Added eight scalar functions, ZDT1, DTLZ2, WFG4, six surrogate cases, a nearly s
 
 ## 2.0.0 · development handoff
 
-The active branch is `development/ntk-2` based on `38ad1d4`. The 2.0 workflow and benchmark data are local. No tag or release was published for this development series. [Version table](README.md#benchmarks-by-version) · [API and migration](docs/WORKFLOW.md) · [Scientific results](docs/SCIENTIFIC_BENCHMARKS.md)
+The active branch is `development/ntk-2` based on `38ad1d4`. The workflow and benchmark data are included in the 2.0.0 source. The [release page](https://github.com/aristarholysKB/Numerical-Toolkit/releases/tag/v2.0.0) provides the versioned downloads and checksums. [Version table](README.md#benchmarks-by-version) · [API and migration](docs/WORKFLOW.md) · [Scientific results](docs/SCIENTIFIC_BENCHMARKS.md)
 
 The repeat Linux run passed formatting, strict Clippy, 119 debug tests, 119 release tests, rustdoc, all-feature and no-default-feature checks, the optimized build and all portable scripts. The scientific reference example has one additional test, run separately in both modes. The unpacked applications passed the C and Python SDK, curves, process supervision, adapters, engineering, adaptive search, uncertainty, calibration, cluster, mesh, project, workflow and independent SciPy regression checks. Windows x64 compiled with MinGW. Wine 10 ran the desktop and CLI. Both packaging paths now include the historical reports, benchmark evidence and validation scripts linked by the documentation.
 

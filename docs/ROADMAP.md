@@ -143,9 +143,9 @@ Implemented grid studies, reliability checks, cost and degree selection, budgete
 
 Implemented the native project catalogue, tagged history, archive and comparison operations, six report formats, optional Python scientific integrations, a guided study panel, plots and controller management. A headless frame and programmatic operations were exercised. Native interaction, accessibility and platform fonts require workstation checks. [Guide](PROJECTS.md)
 
-## 2.0.0 · local implementation
+## 2.0.0 · unified experiments
 
-Implemented the shared [experiment contract](WORKFLOW.md), preflight checks, optional stages, measured and predicted fronts, strategy rationale and overrides, native project reporting, and 1.x replay. The development build preserves the v1 SDK entry points. [Architecture review](ARCHITECTURE.md) · [Measured results](SCIENTIFIC_BENCHMARKS.md)
+Implemented the shared [experiment contract](WORKFLOW.md), preflight checks, optional stages, measured and predicted fronts, strategy rationale and overrides, native project reporting, and 1.x replay. The release preserves the v1 SDK entry points. [Architecture review](ARCHITECTURE.md) · [Measured results](SCIENTIFIC_BENCHMARKS.md)
 
 | Status | Remaining boundary |
 |---|---|

@@ -1,48 +1,48 @@
 # Changelog
 
-## 2.0.0 · Unified experiments · local development
+## 2.0.0 · Unified experiments
 
 - Compose optional sensitivity screening, design, evaluation, modeling, sampling, optimization, risk, confirmation and project reports. Inspect the chosen methods and request reservations before interpreting results.
 - Run the same study from the GUI, CLI, Python helper or C ABI v1. The 1.x study formats continue to work. [Workflow and migration](docs/WORKFLOW.md) · [Portable builds](docs/PORTABLE_BUILD.md)
 - Compare eight scalar functions, three multiobjective families and six prediction panels. The fixed-kernel model undercovers several test cases. Review [the measurements and limitations](docs/SCIENTIFIC_BENCHMARKS.md) before relying on its intervals.
-- Windows x64 cross-builds passed startup under Wine. Native Windows, commercial models, real distributed installations and device-specific acceleration require separate checks.
+- The release workflow verifies native Windows and Linux builds. Commercial models, production clusters and device-specific acceleration require separate checks.
 
-## 1.9.0 · Scientific workflow · local development
+## 1.9.0 · Scientific workflow · development milestone
 
 - Organize experiments into tagged projects, compare numeric metrics and archive or transfer checked numerical records. Generate HTML, Markdown, PDF, LaTeX, CSV and JSON.
 - Edit parameters and review plots in the desktop app. Inspect resources, stop and resume the queue, or use optional Python scientific helpers. [Project guide and report limits](docs/PROJECTS.md) · [Portable builds](docs/PORTABLE_BUILD.md)
 
-## 1.8.0 · FEM error control and mesh adaptivity · local development
+## 1.8.0 · FEM error control and mesh adaptivity · development milestone
 
 - Assess overlapping grid triples and select by cost or degrees of freedom after the GCI checks. Run a manufactured 1D Poisson problem, recorded grids or an installed solver.
 - Refine a scalar line mesh under h, p and hp capability limits. Compare residual, goal-weighted and learned indicators. [Methods, references and limitations](docs/MESH_CONTROL.md) · [Portable builds](docs/PORTABLE_BUILD.md)
 
-## 1.7.0 · Distributed computing · local development
+## 1.7.0 · Distributed computing · development milestone
 
 - Dispatch independent studies or registered solver jobs across local, SSH or Podman workers. Schedule against resource descriptions and license counts.
 - Detect failed workers, retry eligible jobs, deduplicate identical work and resume with SHA-256-verified results. [Operations and limits](docs/CLUSTER.md) · [Portable builds](docs/PORTABLE_BUILD.md)
 
-## 1.6.0 · Inverse problems and calibration · local development
+## 1.6.0 · Inverse problems and calibration · development milestone
 
 - Fit bounded parameters to incomplete, heteroscedastic time series. Compare Gauss–Newton and Levenberg–Marquardt, regularize and optionally sample a posterior.
 - Inspect identifiability, correlations and validation residuals. Search a small dimensional grammar and review the error–complexity frontier. [Guide and benchmarks](docs/CALIBRATION.md) · [Portable builds](docs/PORTABLE_BUILD.md)
 
-## 1.5.0 · Multi-fidelity and uncertainty · local development
+## 1.5.0 · Multi-fidelity and uncertainty · development milestone
 
 - Choose an unsampled point and fidelity together. Check physics identities and count shared points between adjacent levels.
 - Propagate independent distributions, compare empirical risk and chance constraints, estimate interactions and local sensitivities, and fit low-dimensional polynomial chaos expansions. [Guide and limitations](docs/UNCERTAINTY.md) · [Portable builds](docs/PORTABLE_BUILD.md)
 
-## 1.4.2 · Adaptive surrogate optimization · local development
+## 1.4.2 · Adaptive surrogate optimization · development milestone
 
 - Combine Latin sampling, AHGP, surrogate NSGA-II and solver confirmation. Record predicted and confirmed fronts separately and account for cold, cached and unsuccessful requests.
 - Rank by curvature, local error or an experimental hybrid. Exclude forbidden regions from operating-point proposals and brackets. [Example, benchmarks and limits](docs/ADAPTIVE_PARETO.md) · [Portable builds](docs/PORTABLE_BUILD.md)
 
-## 1.4.1 · Hardware and numerical performance · local development
+## 1.4.1 · Hardware and numerical performance · development milestone
 
 - Inspect CPU, NUMA, affinity, SIMD and memory limits. Tune sequential and bounded parallel prediction for a particular workload.
 - Form only the lower covariance triangle, reuse the query vector, evaluate posterior variance with one triangular solve and refit on unstable append. [Measurements and limits](docs/HARDWARE.md)
 
-## 1.4.0 · Reliable FEM execution · local development
+## 1.4.0 · Reliable FEM execution · development milestone
 
 - Inspect live runs, stop cooperatively and distinguish an optimizer resume, provider-confirmed save, fresh restart and verified cache hit. Monitor attempt budgets, solver progress and saved time separately.
 - Check like-unit balances, persistence rules, export provenance, named selections and mesh quality. Support UTF-8 BOM, COMSOL batch logs and explicit MPH retention.
