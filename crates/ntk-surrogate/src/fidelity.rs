@@ -12,6 +12,7 @@ use std::collections::BTreeSet;
 pub struct Level {
     pub name: String,
     pub cost: f64,
+    pub physics_id: Option<String>,
     pub samples: Vec<Sample>,
 }
 #[derive(Deserialize)]
@@ -25,6 +26,7 @@ pub struct Job {
 pub struct Decision {
     pub name: String,
     pub observations: usize,
+    pub shared_with_previous: usize,
     pub rho: f64,
     pub correlation: Option<f64>,
     pub independent_cv_rmse: Option<f64>,
@@ -38,7 +40,14 @@ pub struct Estimate {
     pub proposed_fidelity: String,
 }
 #[derive(Serialize)]
+pub struct Recommendation {
+    pub point: Vec<f64>,
+    pub fidelity: String,
+    pub variance_per_cost: f64,
+}
+#[derive(Serialize)]
 pub struct Report {
+    pub next: Option<Recommendation>,
     pub levels: Vec<Decision>,
     pub predictions: Vec<Estimate>,
 }
@@ -130,6 +139,12 @@ impl Job {
             self.levels.len() >= 2 && !self.queries.is_empty(),
             "need multiple fidelity levels and queries"
         );
+        let identity = &self.levels[0].physics_id;
+        ensure!(
+            identity.as_ref().is_none_or(|id| !id.trim().is_empty())
+                && self.levels.iter().all(|l| l.physics_id == *identity),
+            "fidelity physics_id must agree at all levels"
+        );
         let minimum = self.min_correlation.unwrap_or(0.25);
         ensure!(
             (0.0..=1.0).contains(&minimum),
@@ -166,6 +181,14 @@ impl Job {
             let mut decision = Decision {
                 name: level.name.clone(),
                 observations: rows.len(),
+                shared_with_previous: if stages.is_empty() {
+                    0
+                } else {
+                    let previous = &self.levels[stages.len() - 1].samples;
+                    rows.iter()
+                        .filter(|s| previous.iter().any(|r| r.point == s.point))
+                        .count()
+                },
                 rho: 0.,
                 correlation: None,
                 independent_cv_rmse: None,
@@ -218,6 +241,7 @@ impl Job {
             stages.push(selected);
             levels.push(decision);
         }
+        let mut next: Option<Recommendation> = None;
         let mut predictions = vec![];
         for x in &self.queries {
             check()?;
@@ -230,6 +254,16 @@ impl Job {
                 if best.as_ref().is_none_or(|(v, _)| score > *v) {
                     best = Some((score, l.name.clone()));
                 }
+                if score > 0.
+                    && next.as_ref().is_none_or(|n| score > n.variance_per_cost)
+                    && !l.samples.iter().any(|r| r.point == *x)
+                {
+                    next = Some(Recommendation {
+                        point: x.clone(),
+                        fidelity: l.name.clone(),
+                        variance_per_cost: score,
+                    });
+                }
                 gain *= s.rho.abs();
             }
             predictions.push(Estimate {
@@ -239,6 +273,7 @@ impl Job {
             });
         }
         Ok(Report {
+            next,
             levels,
             predictions,
         })

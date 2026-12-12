@@ -61,6 +61,12 @@ def verify(binary, output):
                         dict(name="high",cost=12,samples=samples(high,fn))]
                 result=study(dict(kind="fidelity_gp",levels=levels,queries=[[x] for x in truth]))
                 if label=="constant": assert not result["levels"][1]["transfer"]
+                assert result["levels"][1]["shared_with_previous"]==2
+                assert result["next"]["variance_per_cost"]>0 and result["next"]["point"][0] in truth
+                both=[dict(level,physics_id="test") for level in levels]
+                assert study(dict(kind="fidelity_gp",levels=both,queries=[[0],[1]]))["next"] is None
+                both[0]["physics_id"]="different"
+                study(dict(kind="fidelity_gp",levels=both,queries=[[.5]]),ok=False)
                 assert all(x["prediction"]["std_dev"]>=0 for x in result["predictions"])
                 assert all(x["proposed_fidelity"] in ("low","middle","high") for x in result["predictions"])
                 base=study(dict(kind="ahgp",samples=levels[-1]["samples"],queries=[[x] for x in truth],
