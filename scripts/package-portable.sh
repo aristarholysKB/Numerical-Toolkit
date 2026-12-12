@@ -93,7 +93,7 @@ cp -R -- "$repo_dir/examples/approx" "$repo_dir/examples/studies" "$package/exam
 cp -R -- "$repo_dir/adapters/." "$package/adapters/"
 install -m 644 -- "$repo_dir/docs/"*.md "$repo_dir/docs/"*.txt "$package/docs/"
 install -m 644 -- "$repo_dir/README.md" "$repo_dir/CHANGELOG.md" "$repo_dir/DEVELOPMENT_STATE.md" "$package/"
-for dataset in sdk-1.0 execution-1.4 hardware-1.4.1 adaptive-1.4.2 uncertainty-1.5 calibration-1.6 cluster-1.7 mesh-1.8; do
+for dataset in sdk-1.0 execution-1.4 hardware-1.4.1 adaptive-1.4.2 uncertainty-1.5 calibration-1.6 cluster-1.7 mesh-1.8 workflow-1.9; do
   cp -R -- "$repo_dir/benchmarks/$dataset" "$package/benchmarks/"
 done
 cp -R -- "$repo_dir/benchmarks/adaptive-1.3" "$package/benchmarks/"

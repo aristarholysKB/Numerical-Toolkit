@@ -55,3 +55,7 @@ The Rust `MeshAdapter` trait in `ntk-core` takes an `AdaptMesh` request and work
 ## Tabulated curves and candidate batches
 
 `Toolkit.approx(x, functions, **options)` returns `functions`, `x_unit` and `warnings` directly. Pass named arrays from a verified solver result in the common independent-coordinate order. The C equivalent is the ABI v1 study request with `kind: "curve_fit"`. Additional jobs include `recommend`, `fidelity_gp` and `adapt_line_mesh`. A downstream external-driver failure can return a specific code such as `license_error`, `non_converged` or `timeout`. The response schema lists the complete set. [Runnable example](APPROXIMATION.md) · [ABI response schema](../sdk/schema/response-v1.json)
+
+## Project analysis
+
+Use `Toolkit.project` for record management. Optional array conversions, pandas normalization, a SciPy spatial index, Matplotlib plotting and Jupyter display are described in the [project guide](PROJECTS.md).

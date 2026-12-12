@@ -21,3 +21,8 @@ Record the executable and model digests, product build, OS, profile, license con
 - [ ] Verify actual element orders, mesh counts, characteristic spacings, goal weights and quality against the requested mesh on each licensed solver.
 - [ ] Compare the selected solution against an independent finer reference. Check nonmonotone response, stress singularities and time-error contamination.
 - [ ] Establish provider support for conforming higher-dimensional splits, order elevation and any learned mesh relocation before applying them to engineering cases.
+
+## Project workflow
+
+- [ ] Check keyboard navigation, scaling and switching presets on Windows and Linux. Inspect high-density plots and queue recovery while the desktop is open.
+- [ ] Check Unicode titles in HTML, JSON and Markdown. Review the ASCII-only PDF fallback and render the LaTeX export on the target system.

@@ -138,3 +138,7 @@ Implemented asynchronous slots, priority and cost scheduling, license reservatio
 ## 1.8.0 · local implementation
 
 Implemented grid studies, reliability checks, cost and degree selection, budgeted scalar hp adaptation, residual, dual-weighted and learned scores. The experimental interface accepts independent predictions. Multidimensional conformity, real adjoints and commercial solver-specific remeshing require further validation. [Review and benchmark](MESH_CONTROL.md)
+
+## 1.9.0 · local implementation
+
+Implemented the native project catalogue, tagged history, archive and comparison operations, six report formats, optional Python scientific integrations, a guided study panel, plots and controller management. A headless frame and programmatic operations were exercised. Native interaction, accessibility and platform fonts require workstation checks. [Guide](PROJECTS.md)

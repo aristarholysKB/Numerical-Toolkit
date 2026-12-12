@@ -69,6 +69,7 @@ Each row uses the workload and reference shown. Follow the version links for the
 | [1.6.0](docs/CALIBRATION.md) | Cooling model, absolute error at one withheld time, 36 forward evaluations | Linear interpolation 0.7200 | PCHIP 0.06745, natural cubic spline 0.002632. Across 16 separate noisy fits, maximum parameter difference from SciPy 1.20e-7 |
 | [1.7.0](docs/CLUSTER.md) | Four synthetic jobs with 200 ms delay, five paired Linux runs, same EPYC host as 1.4.1 | One local worker 1.935 s median | Two local workers 0.975 s median, zero output error. Includes startup and simulated waiting |
 | [1.8.0](docs/MESH_CONTROL.md) | Twelve manufactured Poisson fields, 13 nodal degrees of freedom | Median L² error 0.02159 on a uniform grid | 0.02464 with residual marking and 0.01957 with an independent five-neighbor score. Intervals overlap |
+| [1.9.0](docs/PROJECTS.md) | Five Poisson levels through CLI and Python SDK, followed by project import | 1.8.0 selected integral 0.636491938067939 | Zero numerical difference. Six reports and the SVG reproduced byte for byte |
 
 The 1.4.0 and 1.4.1 timings include command startup on Linux x86-64, AMD EPYC 9V74, four permitted workers and Rust 1.94.0 release builds. The 1.4.1 comparison includes fitting and serialization. Smaller errors and IGD indicate closer agreement with the reference. [Reproduction guide](docs/REPRODUCIBILITY.md)
 

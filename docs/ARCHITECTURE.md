@@ -67,3 +67,7 @@ The CLI controller holds the registry lock. The scheduler consumes immutable tas
 ## Mesh control
 
 The convergence crate implements the mathematical estimators, marking strategy, capabilities and score-provider trait. A study supplies recorded levels, a tridiagonal Poisson fixture or reviewed external controls. Explicit parent elements and orders pass to the next solve. The original file-based line adapter remains compatible. [Assumptions](MESH_CONTROL.md)
+
+## Experiment records
+
+The study dispatcher wraps an existing numerical job in an optional project action. Execution produces a checked immutable record. Catalogue labels can change without altering the numerical evidence. Both desktop and automatic report generation consume the same chart series. The SDK keeps ABI v1. [Reporting and import](PROJECTS.md)

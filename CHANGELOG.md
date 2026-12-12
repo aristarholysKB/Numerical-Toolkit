@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 · Scientific workflow · local development
+
+- Organize experiments into tagged projects, compare numeric metrics and archive or transfer checked numerical records. Generate HTML, Markdown, PDF, LaTeX, CSV and JSON.
+- Edit parameters and review plots in the desktop app. Inspect resources, stop and resume the queue, or use optional Python scientific helpers. [Project guide and report limits](docs/PROJECTS.md) · [Portable builds](docs/PORTABLE_BUILD.md)
+
 ## 1.8.0 · FEM error control and mesh adaptivity · local development
 
 - Assess overlapping grid triples and select by cost or degrees of freedom after the GCI checks. Run a manufactured 1D Poisson problem, recorded grids or an installed solver.
