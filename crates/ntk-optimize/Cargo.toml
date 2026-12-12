@@ -13,3 +13,5 @@ rand.workspace = true
 rand_chacha = "0.3"
 cmaes = { version = "0.2.2", default-features = false }
 alloy-lbfgsb = "0.1"
+
+nalgebra.workspace = true
