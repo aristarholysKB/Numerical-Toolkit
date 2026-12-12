@@ -1,0 +1,9 @@
+# Development state
+
+## Baseline audit · 1.3.0 → 1.4.0
+
+Local development starts at `38ad1d4` (release `v1.3.0` plus the OCI publication workflow). The open issue query returned zero items. On Linux, Rust 1.94.0, `cargo test --workspace --locked` passed 99 tests. No new release or remote branch is part of this development series.
+
+The sixteen crates separate ask/tell state, numerical algorithms, studies, adapters, storage and clients. The existing operating-point journal, seeded NSGA-II replay, queue receipts and table fitter are reusable. External process cancellation currently kills immediately. No solver snapshot is authenticated and table units come from configuration alone. See the [milestone inventory](docs/ROADMAP.md) and [technical debt](docs/TECHNICAL_DEBT.md).
+
+Decision: extend version-one profiles using omitted-by-default policies. Put the process journal below study dispatch so GUI, CLI and SDK share acceptance rules. Keep the optimizer checkpoint separate from provider-owned recovery files. Next: add unit-aware checks on inputs and outputs, including cache and receipt replay. Baseline numerical evidence is in [the 1.3 report](docs/RELEASE_1.3.md).

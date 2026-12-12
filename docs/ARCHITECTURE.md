@@ -29,7 +29,7 @@ The operating-point study queries compatible measurements from SQLite, selects o
 
 ## Future external workers
 
-Release 1.4 is planned to let an independent executor accept versioned evaluation requests and return verified results. This requires matching model and executable identities, tracking attempts, recovering lost workers, handling cancellation and respecting solver license limits. Today the portable application's adapter starts and supervises a local process. Persistent COMSOL server sessions and distributed work queues have separate lifecycle and verification requirements. [Roadmap](ROADMAP.md)
+Release 1.7 is planned to let an independent executor accept versioned evaluation requests and return verified results. This requires matching model and executable identities, tracking attempts, recovering lost workers, handling cancellation and respecting solver license limits. Today the portable application's adapter starts and supervises a local process. Persistent COMSOL server sessions and distributed work queues have separate lifecycle and verification requirements. [Roadmap](ROADMAP.md)
 
 ## 1.3 product boundaries
 
