@@ -37,7 +37,7 @@ pub const METHODS: [Algorithm; 8] = [
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Formula {
-    /// Each row is [left,right,c0,c1,c2,c3]. The local variable t ranges from 0 to 1.
+    /// Each row is `[left,right,c0,c1,c2,c3]`. The local variable t ranges from 0 to 1.
     Piecewise {
         segments: Vec<[f64; 6]>,
     },

@@ -36,6 +36,12 @@ pub struct Options {
     column: Option<String>,
     #[arg(long, value_delimiter = ',', allow_hyphen_values = true)]
     at: Vec<f64>,
+    /// Require every exported function to meet this held-out RMSE in its response unit.
+    #[arg(long)]
+    max_cv_rmse: Option<f64>,
+    /// Reject queries and chart ranges outside the measured interval.
+    #[arg(long)]
+    no_extrapolation: bool,
     /// Plot and export range as MIN:MAX. Defaults to the full input range.
     #[arg(long, allow_hyphen_values = true)]
     range: Option<String>,
@@ -190,6 +196,35 @@ pub fn run(args: Options) -> Result<()> {
     let signal = cancel.clone();
     ctrlc::set_handler(move || signal.store(true, Ordering::Relaxed))?;
     let report = job.run(&cancel)?;
+    for (name, curve) in &report.functions {
+        if args.no_extrapolation {
+            ensure!(
+                !curve
+                    .predictions
+                    .iter()
+                    .chain(&curve.table)
+                    .any(|p| p.extrapolated),
+                "{name}: extrapolation outside {:?} is disabled",
+                curve.model.domain
+            );
+        }
+        if let Some(limit) = args.max_cv_rmse {
+            ensure!(
+                limit.is_finite() && limit >= 0.,
+                "invalid validation threshold"
+            );
+            let score = curve
+                .scores
+                .iter()
+                .find(|s| s.method == curve.model.method)
+                .with_context(|| format!("{name}: no independent validation observations"))?;
+            ensure!(
+                score.rmse <= limit,
+                "{name}: cross-validation RMSE {} exceeds {limit}",
+                score.rmse
+            );
+        }
+    }
     for warning in &report.warnings {
         eprintln!("{warning}");
     }

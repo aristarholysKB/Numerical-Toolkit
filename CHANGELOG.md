@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 · Reliable FEM execution · local development
+
+- Inspect live runs, stop cooperatively and distinguish an optimizer resume, provider-confirmed save, fresh restart and verified cache hit. Monitor attempt budgets, solver progress and saved time separately.
+- Check like-unit balances, persistence rules, export provenance, named selections and mesh quality. Support UTF-8 BOM, COMSOL batch logs and explicit MPH retention.
+- Checkpoint population and RNG position, replay 1.3 receipts and gate approximation exports on held-out RMSE and domain. [Operations and known limits](docs/RELIABLE_EXECUTION.md) · [Portable builds](docs/PORTABLE_BUILD.md)
+
 ## 1.3.0 · Adaptive Numerical Engine
 
 - Fit multiple tabulated functions with one command, save complete formulas and standalone evaluators, and plot the full domain.

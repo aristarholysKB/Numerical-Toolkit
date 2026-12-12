@@ -26,6 +26,11 @@ def verify(binary, library=None):
             assert (proc.returncode == 0) == success, (args,proc.stderr)
             return proc.stdout
         report=json.loads(run("--all","--plot","--plot-file","curves.svg","--at","15.5"))
+        run("--no-extrapolation", "--at", "110", success=False)
+        run("--max-cv-rmse", "0", "--method", "linear", "--output", "rejected.json", success=False)
+        assert not (root/"rejected.json").exists()
+        run("--column", "secondary", "--max-cv-rmse", "1e-10", "--method", "linear")
+        run("--max-cv-rmse", "1", source="x,y\n0,0\n1,2\n", success=False)
         assert set(report["functions"]) == set(columns) and report["x_unit"] == "eV"
         chart=ET.parse(root/"curves.svg")
         assert len(chart.findall(".//{*}polyline")) == 2

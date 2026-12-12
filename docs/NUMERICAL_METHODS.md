@@ -1,4 +1,8 @@
-# Numerical methods NTK 0.1
+# Numerical methods
+
+For physical acceptance, a user supplies like-unit terms with signed dimensionless coefficients. NTK computes their sum with Neumaier compensation and rejects nonfinite values, mismatched units and out-of-range results. An energy balance in watts can combine measured absorbed power, heat loss and storage rate. The user must supply the actual model quantities, their reference convention and an absolute tolerance. The supplied power setting is a separate control. [Physical rules and stopping](RELIABLE_EXECUTION.md)
+
+The curve selector withholds each interior node once, keeps both endpoints in training, and compares RMSE in physical response units. The optional error gate is evaluated on every selected column before export. [Approximation](APPROXIMATION.md)
 
 Version 0.5 methods, including expected improvement, low-cost model adjustment, sensitivity statistics, and quadrature, are described in the [guide](ADVANCED_TOOLKIT.md).
 

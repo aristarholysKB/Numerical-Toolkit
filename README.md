@@ -6,6 +6,8 @@ Numerical Toolkit (NTK) is a portable Rust application for engineering parameter
 
 Earlier portable kits remain available. [1.2.0 release](https://github.com/AristarhK/Numerical-Toolkit/releases/tag/v1.2.0) · [1.0.0 release](https://github.com/AristarhK/Numerical-Toolkit/releases/tag/v1.0.0)
 
+For source builds, see the [development state](DEVELOPMENT_STATE.md), [supervised batch guide](docs/RELIABLE_EXECUTION.md) and [validation checklist](docs/VALIDATION_EXTERNAL.md).
+
 ## Fit a table with 1.3
 
 From a 1.3 portable kit, fit both rate columns, evaluate at 15.5 eV and open the resulting offline chart. In a source checkout use `cargo run --locked -p ntk-cli -- approx …` with the same arguments.

@@ -34,6 +34,10 @@ Statuses describe the audited baseline. [Development state](../DEVELOPMENT_STATE
 | All | partially implemented | Analytical functions, reference methods, archival replay, timing, memory and calibration panels. Extend to WFG, sparse and ill-conditioned systems, PDEs, repeated stochastic comparisons with uncertainty and efficiency metrics. |
 | All | requires external validation | Licensed engineering models, accelerator and remote host measurements. |
 
+## 1.4.0 · local implementation
+
+Implemented the shared run journal, explicit field recovery protocol, cooperative stop, CLI and desktop monitor, physical rules, topology gates, export evidence, deterministic optimizer checkpoints and curve export thresholds. Windows, resource telemetry for proprietary providers and native vendor semantics require external validation. [Protocol](RELIABLE_EXECUTION.md) · [Test record](../DEVELOPMENT_STATE.md)
+
 ## Historical releases
 
 ## 0.1 — Numerical Foundation

@@ -15,3 +15,11 @@ Added exact-unit constraints, compensated balance checks, positive and bounded c
 ## 1.4.0 · supervised execution
 
 A per-attempt atomic checkpoint records the request, driver and tags, provenance, wall budget, phases, provider-reported simulation progress, measured resources, independent save digest and recovery lineage. Added stop, status, restart and field recovery, scalar pending-request binding, cooperative geometry and mesh gates and export checks. CLI and desktop use the same snapshot. The scripted fixture passed cooperative stop, forced timeout, interrupted budget, stale manifests, bad units and topology changes. Four 1.3 profile identities and a real cache hit matched the previous Linux kit. Direct COMSOL continuation and Windows host metrics require provider validation. Next: verify optimizer replay and the numerical gates.
+
+## 1.4.0 · local gates
+
+Rust 1.94.0 Linux x64. Formatting, strict Clippy, debug and release (103 tests each), release build, both feature combinations, rustdoc with warnings denied, extracted Linux kit and checksum, C/Python SDK, curves, adapters, supervision, engineering, adaptive studies and NumPy/SciPy references passed. The first compilation exposed a missing failure-code display arm. Clippy caught the generation bound and rustdoc caught a broken link. All were corrected and rechecked. The 1.3 and 1.4 optimizers returned identical fronts with 80 replayed receipts.
+
+Matched synthetic heater, AMD EPYC 9V74, release binaries, 3 seeds, 15 launches and 15 cache hits per version. Median command time was 51.77 vs 55.76 ms cold and 35.26 vs 38.93 ms cached. Both maximum errors were 1.14e-13 °C. These measurements include startup, hashing and durable writes and are sensitive to host load. [Raw observations](benchmarks/execution-1.4/heater.json) · [Reproduction script](scripts/benchmark-execution.py)
+
+The local changes are unreleased. Provider-confirmed recovery is tested with a synthetic process. Actual licensed runs and native Windows acceptance are open. Next: 1.4.1 CPU inventory, bounded tuning and matched GP prediction comparisons.
