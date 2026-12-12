@@ -37,7 +37,7 @@ def check(kit, client):
     summary = {"cli": subprocess.check_output([str(cli), "--version"], text=True).strip(),
                "python": platform.python_version(), "study_kinds": [], "max_abs_report_difference": 0.0}
     jobs = kit / "examples/studies"
-    cases = {"calibrate": None, "discover": None, "uncertainty": None, "nsga2": None, "tungsten-compare": None, "ahgp": None, "kriging": None, "integrate": None, "interpolate": None, "approximate": None,
+    cases = {"mesh-convergence": None, "refine-mesh": None, "calibrate": None, "discover": None, "uncertainty": None, "nsga2": None, "tungsten-compare": None, "ahgp": None, "kriging": None, "integrate": None, "interpolate": None, "approximate": None,
              "sensitivity": None, "convergence": None, "bayesian": "peak", "multi-fidelity": "peak",
              "optimize": "peak", "uniform": "peak", "adaptive": "peak", "design": "peak",
              "morris": "two-loads", "sobol-indices": "two-loads"}

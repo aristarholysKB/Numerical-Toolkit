@@ -36,6 +36,8 @@
                 "adaptive_pareto",
                 "uncertainty",
                 "calibrate",
+                "mesh_convergence",
+                "refine_mesh",
                 "discover",
                 "optimize",
                 "uniform",

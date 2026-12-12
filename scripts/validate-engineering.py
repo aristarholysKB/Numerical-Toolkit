@@ -169,6 +169,14 @@ def test_recovery(binary, work):
     calibrated=run(binary,inverse,work,profile)
     assert abs(calibrated["estimates"]["x"]-4)<1e-8 and calibrated["solver_calls"]>0
     assert run(binary,inverse,work,profile)["solver_calls"]==0
+    grids=read(JOBS/"mesh-convergence.json")
+    grids.update(source={"kind":"external","input":"x","output":"y","fixed":{"time":0}},tolerance=.003)
+    for level in grids["levels"]:
+        level["control"]=level["spacing"]**2
+    measured=run(binary,grids,work,profile)
+    assert measured["selected"]["dofs"]==33 and measured["solver_calls"]==4
+    cached=run(binary,grids,work,profile)
+    assert cached["solver_calls"]==0 and cached["selected"]["cost"]==measured["selected"]["cost"]
     return {"source":"deterministic_external_test_solver","analytic_root":10,"observed_root":report["operating_point"]["x"],
             "reused_endpoints":[4,14],"calls_after_recovery":1,"checkpoint_collision_detected":True,
             "resume_after_interrupt":True,"failure_preserved_bracket":failed["last_bracket"]}

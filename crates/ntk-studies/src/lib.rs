@@ -6,6 +6,7 @@ mod comparison;
 pub mod curve;
 mod discover;
 mod inverse;
+mod mesh;
 mod operating;
 mod pareto;
 mod prediction;
@@ -31,6 +32,10 @@ use std::{
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Study {
+    MeshConvergence(Box<mesh::Job>),
+    RefineMesh {
+        request: ntk_convergence::mesh::Refinement,
+    },
     Discover(Box<discover::Job>),
     Calibrate(Box<inverse::Job>),
     Uncertainty(Box<uncertainty::Job>),
@@ -289,6 +294,18 @@ fn run(
 ) -> Result<(Value, bool)> {
     let quantity = match &job {
         Study::Discover(spec) => return spec.run(&cancel),
+        Study::MeshConvergence(spec) => return spec.run(workspace, profile, cancel),
+        Study::RefineMesh { request } => {
+            ensure!(
+                profile.is_none(),
+                "refinement takes local indicators, not a solver profile"
+            );
+            let report = request.run()?;
+            return Ok((
+                json!({"kind":"refine_mesh","report":report}),
+                report.target_reached,
+            ));
+        }
         Study::Calibrate(spec) => return spec.run(workspace, profile, cancel),
         Study::Uncertainty(spec) => return spec.run(workspace, profile, cancel),
         Study::AdaptivePareto(spec) => return spec.run(workspace, profile, cancel, progress),

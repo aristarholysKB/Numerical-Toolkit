@@ -133,6 +133,9 @@ jobs:
             python -X utf8 scripts/validate-curves.py "$kit/$exe" --library "$kit/$lib"
             python -X utf8 scripts/validate-adapters.py "$kit/$exe"
             python -X utf8 scripts/validate-adaptive-studies.py "$kit/$exe"
+            if [[ -f scripts/validate-mesh.py ]]; then
+              python -X utf8 scripts/validate-mesh.py "$kit/$exe"
+            fi
             if [[ -f scripts/validate-cluster.py ]]; then
               python -X utf8 scripts/validate-cluster.py "$kit/$exe"
             fi

@@ -141,6 +141,8 @@ impl Task {
                             | "convergence"
                             | "fidelity_gp"
                             | "recommend"
+                            | "mesh_convergence"
+                            | "refine_mesh"
                             | "discover"
                             | "calibrate"
                             | "uncertainty"

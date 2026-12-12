@@ -73,3 +73,7 @@ Implemented one-shot Rust workers over private local pipes, authenticated OpenSS
 ## 1.7.0 · local gates
 
 Linux x64 with Rust 1.94.0 passed formatting, strict Clippy, rustdoc, both feature checks, 111 debug and 111 release tests, release build, Linux Portable SHA and extraction, SDK, curves, process supervision, adapter, engineering, adaptive, uncertainty, calibration and cluster regressions and numerical references. The authenticated loopback check passed including host-key mismatch rejection. On the synthetic four-job fixture, one and two worker times were 1.935 and 0.975 seconds with zero output error. [Raw data](benchmarks/cluster-1.7/local.json). Remote hardware and Podman remain external. Next: 1.8.0 automatic GCI applicability, local hp decisions, solver capabilities and matched learned versus classical indicators.
+
+## 1.8.0 · mesh control and local indicators
+
+Added a four-grid convergence gate, least-cost selection, a tridiagonal Poisson fixture, h, p and hp line refinement, local residual and dual weights, and an optional learned score adapter. The first compilation caught a mismatched numeric literal for the degree count. After correction, 113 debug tests passed. Twelve held-out fields at 13 scalar degrees of freedom gave median L² errors of 0.02159 on a uniform grid and 0.01957 with an independent five-neighbor score. This is a small overlapping comparison. Next: confirm the external grid controls, SDK replay, release and portable checks.

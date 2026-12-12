@@ -1,0 +1,18 @@
+{
+  "kind": "mesh_convergence",
+  "source": {"kind": "poisson"},
+  "similar_grids": true,
+  "minimize": "dofs",
+  "safety_factor": 1.25,
+  "order_tolerance": 0.1,
+  "tolerance": 0.0002,
+  "max_dofs": 129,
+  "levels": [
+    {"dofs": 5, "spacing": 0.25},
+    {"dofs": 9, "spacing": 0.125},
+    {"dofs": 17, "spacing": 0.0625},
+    {"dofs": 33, "spacing": 0.03125},
+    {"dofs": 65, "spacing": 0.015625},
+    {"dofs": 129, "spacing": 0.0078125}
+  ]
+}
